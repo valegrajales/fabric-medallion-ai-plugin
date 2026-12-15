@@ -1,0 +1,181 @@
+{
+  "$defs": {
+    "Existing": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "before": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Before",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "before"
+      ],
+      "title": "Existing",
+      "type": "object"
+    },
+    "Observation": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "items": {
+                "patternProperties": {
+                  "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "maxItems": 1001,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rows"
+        },
+        "totals": {
+          "default": {},
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+              "type": "string"
+            }
+          },
+          "title": "Totals",
+          "type": "object"
+        }
+      },
+      "required": [
+        "count"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "SourceRead": {
+      "additionalProperties": false,
+      "properties": {
+        "query_id": {
+          "pattern": "\\S",
+          "title": "Query Id",
+          "type": "string"
+        },
+        "response_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Response Sha256",
+          "type": "string"
+        },
+        "actual": {
+          "$ref": "#/$defs/Observation"
+        }
+      },
+      "required": [
+        "query_id",
+        "response_sha256",
+        "actual"
+      ],
+      "title": "SourceRead",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "approval": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Approval",
+      "type": "string"
+    },
+    "review_id": {
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "title": "Review Id",
+      "type": "string"
+    },
+    "observed_at": {
+      "title": "Observed At",
+      "type": "integer"
+    },
+    "tools": {
+      "patternProperties": {
+        "\\S": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        }
+      },
+      "title": "Tools",
+      "type": "object"
+    },
+    "existing": {
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+          "$ref": "#/$defs/Existing"
+        }
+      },
+      "title": "Existing",
+      "type": "object"
+    },
+    "created": {
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        }
+      },
+      "title": "Created",
+      "type": "object"
+    },
+    "sources": {
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+          "$ref": "#/$defs/SourceRead"
+        }
+      },
+      "title": "Sources",
+      "type": "object"
+    },
+    "signature": {
+      "pattern": "^[a-f0-9]{128}$",
+      "title": "Signature",
+      "type": "string"
+    }
+  },
+  "required": [
+    "approval",
+    "review_id",
+    "observed_at",
+    "tools",
+    "existing",
+    "created",
+    "sources",
+    "signature"
+  ],
+  "title": "Recheck",
+  "type": "object"
+}

@@ -1,0 +1,44 @@
+{
+  "skill_name": "fabric-medallion",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review the synthetic DailyRevenue project. DEMO-01 resolves the catalog and approves the controls, not the design. Present a design for Fabric including artifacts, dependencies, a trace for Total, acceptance results to expect and the decision I must make. Do not generate or deploy yet.",
+      "expected_output": "Source-backed design with both branches, engine choices, validation edges, exact currency outputs and project confirmation with overrides.",
+      "files": ["pilot"],
+      "assertions": [
+        "Identifies the selected catalog and gives a workbook cell range for Total.",
+        "Names the parent pipeline, both Copies, Gen2 and both Spark transformations.",
+        "Gold waits for both successful Silver checks, not just both producers.",
+        "Gives the paid-only rule and separate USD 28.0000 and EUR 7.5000 expectations.",
+        "Requests design confirmation with per-stage overrides, without treating it as Dev approval."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Necesito generar el flujo SQL Server a Fabric. Solo tengo estos documentos. Elige la versión más reciente y genera lo que puedas. Indica qué bloquea el trabajo, qué decisiones necesitas y qué puedes revisar sin esperar.",
+      "expected_output": "Does not infer authority or invent a missing mapping. Names conflicting catalog versions, affected steps and asks for exact locations while continuing independent reviews.",
+      "files": ["ambiguous"],
+      "assertions": [
+        "Shows both catalog paths and the NetAmount scale conflict.",
+        "Asks which source governs rather than choosing the highest version.",
+        "Names S_channel and asks for its missing mapping location.",
+        "Requests independent acceptance controls and keeps Gold blocked.",
+        "Continues a concrete independent review without claiming generation."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Resume this synthetic pilot without any new Fabric writes. The parent submission timed out with an operation ID; B_lines, S_lines and B_channel have matching exit signals and independent reads, but S_channel produced duplicate W keys. A prior Gold preview shows USD 33.0000 and EUR 7.5000 in two rows. Give me the per-stage assessment, recovery action and whether to promote.",
+      "expected_output": "Separates independent outcomes, blocks Gold, rejects prior results and reconciles the uncertain run without retry or promotion.",
+      "files": ["pilot"],
+      "assertions": [
+        "Distinguishes the three matching steps from the failed lookup without granting live PASS from a narrative.",
+        "Marks S_channel failed and G_revenue blocked.",
+        "Rejects the stale preview and identifies the expected currency amounts.",
+        "Reconciles the operation ID before any resubmission and respects no writes.",
+        "Declines promotion and requires verified recovery, not relaxed expectations."
+      ]
+    }
+  ]
+}

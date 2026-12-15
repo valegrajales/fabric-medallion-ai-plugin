@@ -1,0 +1,372 @@
+{
+  "$defs": {
+    "Filter": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Column",
+          "type": "string"
+        },
+        "equals": {
+          "pattern": "^[A-Za-z0-9_. :+-]{1,100}$",
+          "title": "Equals",
+          "type": "string"
+        }
+      },
+      "required": [
+        "column",
+        "equals"
+      ],
+      "title": "Filter",
+      "type": "object"
+    },
+    "Mapping": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "side": {
+          "default": "a",
+          "enum": [
+            "a",
+            "b"
+          ],
+          "title": "Side",
+          "type": "string"
+        },
+        "op": {
+          "default": "identity",
+          "enum": [
+            "identity",
+            "upper_trim",
+            "sum",
+            "cast",
+            "flag"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "equals": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_. :+-]{1,100}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Equals"
+        },
+        "dtype": {
+          "pattern": "^(string|int|bigint|boolean|date|timestamp|decimal\\([1-9][0-9]?,[0-9]{1,2}\\))$",
+          "title": "Dtype",
+          "type": "string"
+        },
+        "ref": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Ref",
+          "type": "string"
+        },
+        "nullable": {
+          "default": false,
+          "title": "Nullable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source",
+        "dtype",
+        "ref"
+      ],
+      "title": "Mapping",
+      "type": "object"
+    },
+    "Range": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Column",
+          "type": "string"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\d{4}-\\d\\d-\\d\\d(T\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?)?$",
+              "type": "string"
+            }
+          ],
+          "title": "After"
+        },
+        "through": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\d{4}-\\d\\d-\\d\\d(T\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?)?$",
+              "type": "string"
+            }
+          ],
+          "title": "Through"
+        }
+      },
+      "required": [
+        "column",
+        "after",
+        "through"
+      ],
+      "title": "Range",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 57,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "layer": {
+          "enum": [
+            "bronze",
+            "silver",
+            "gold"
+          ],
+          "title": "Layer",
+          "type": "string"
+        },
+        "engine": {
+          "enum": [
+            "copy",
+            "dataflow",
+            "notebook"
+          ],
+          "title": "Engine",
+          "type": "string"
+        },
+        "reason": {
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "alternative": {
+          "pattern": "\\S",
+          "title": "Alternative",
+          "type": "string"
+        },
+        "rules": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Rules",
+          "type": "string"
+        },
+        "catalog": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Catalog"
+        },
+        "target": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Target",
+          "type": "string"
+        },
+        "parents": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+            "type": "string"
+          },
+          "title": "Parents",
+          "type": "array"
+        },
+        "table": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*\\.[A-Za-z][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Table"
+        },
+        "columns": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+              "$ref": "#/$defs/Mapping"
+            }
+          },
+          "title": "Columns",
+          "type": "object"
+        },
+        "keys": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Keys",
+          "type": "array"
+        },
+        "filter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Filter"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "window": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Range"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "join_keys": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+            "type": "string"
+          },
+          "title": "Join Keys",
+          "type": "array"
+        },
+        "distinct_rows": {
+          "default": false,
+          "title": "Distinct Rows",
+          "type": "boolean"
+        },
+        "controls": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Controls",
+          "type": "string"
+        },
+        "unresolved": {
+          "default": [],
+          "items": {
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Unresolved",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "layer",
+        "engine",
+        "reason",
+        "alternative",
+        "rules",
+        "target",
+        "columns",
+        "keys",
+        "controls"
+      ],
+      "title": "Step",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 2,
+      "enum": [
+        2
+      ],
+      "title": "Version",
+      "type": "integer"
+    },
+    "product": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+      "title": "Product",
+      "type": "string"
+    },
+    "adapter": {
+      "enum": [
+        "sqlserver",
+        "azuresql"
+      ],
+      "title": "Adapter",
+      "type": "string"
+    },
+    "database": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+      "title": "Database",
+      "type": "string"
+    },
+    "batch": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+      "title": "Batch",
+      "type": "string"
+    },
+    "orchestrator": {
+      "const": "DataPipeline",
+      "enum": [
+        "DataPipeline"
+      ],
+      "title": "Orchestrator",
+      "type": "string"
+    },
+    "cutoff": {
+      "pattern": "\\S",
+      "title": "Cutoff",
+      "type": "string"
+    },
+    "policy": {
+      "pattern": "\\S",
+      "title": "Policy",
+      "type": "string"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "minItems": 1,
+      "title": "Nodes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "version",
+    "product",
+    "adapter",
+    "database",
+    "batch",
+    "orchestrator",
+    "cutoff",
+    "policy",
+    "nodes"
+  ],
+  "title": "Contract",
+  "type": "object"
+}

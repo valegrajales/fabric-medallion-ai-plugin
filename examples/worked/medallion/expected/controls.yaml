@@ -1,0 +1,81 @@
+approval: DEMO-01 synthetic only
+checks:
+  B_lines:
+    count: 4
+    rows:
+    - LineId: 100
+      ChannelCode: ' w '
+      NetAmount: '19.9000'
+      Currency: USD
+      Status: PAID
+      BusinessDate: '2026-01-05'
+    - LineId: 101
+      ChannelCode: W
+      NetAmount: '5.0000'
+      Currency: USD
+      Status: CANCELLED
+      BusinessDate: '2026-01-05'
+    - LineId: 102
+      ChannelCode: W
+      NetAmount: '8.1000'
+      Currency: USD
+      Status: PAID
+      BusinessDate: '2026-01-05'
+    - LineId: 103
+      ChannelCode: W
+      NetAmount: '7.5000'
+      Currency: EUR
+      Status: PAID
+      BusinessDate: '2026-01-05'
+    totals:
+      NetAmount: '40.5000'
+  B_channel:
+    count: 1
+    rows:
+    - ChannelCode: ' w '
+      Name: Web
+  S_lines:
+    count: 4
+    rows:
+    - LineId: 100
+      ChannelCode: W
+      NetAmount: '19.9000'
+      Currency: USD
+      Status: PAID
+      BusinessDate: '2026-01-05'
+    - LineId: 101
+      ChannelCode: W
+      NetAmount: '5.0000'
+      Currency: USD
+      Status: CANCELLED
+      BusinessDate: '2026-01-05'
+    - LineId: 102
+      ChannelCode: W
+      NetAmount: '8.1000'
+      Currency: USD
+      Status: PAID
+      BusinessDate: '2026-01-05'
+    - LineId: 103
+      ChannelCode: W
+      NetAmount: '7.5000'
+      Currency: EUR
+      Status: PAID
+      BusinessDate: '2026-01-05'
+    totals:
+      NetAmount: '40.5000'
+  S_channel:
+    count: 1
+    rows:
+    - ChannelCode: W
+      Name: Web
+  G_revenue:
+    count: 2
+    rows:
+    - BusinessDate: '2026-01-05'
+      Currency: USD
+      ChannelCode: W
+      Total: '28.0000'
+    - BusinessDate: '2026-01-05'
+      Currency: EUR
+      ChannelCode: W
+      Total: '7.5000'

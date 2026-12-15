@@ -1,0 +1,164 @@
+inventory: f1b81b647840ac92e9fbb580bb35e840af1f41c6e2962914b640b4d90c82fc01
+fingerprints:
+  docs/acceptance.md: b836b0b0ee869a09e9e07492e536ad40caab83fc6943fb7472ace73799b44e9e
+  docs/acceptance.yaml: 5ae5e03bead92c83fa018e6e19a8778d972a87dade5089737b4c169cdac0a4fa
+  docs/catalog-v2.sql: 7dc43cf5eb26c1c7cb3c64ef2acc02ee05b98f471b7692fa18ba0b8c4f5be24d
+  docs/catalog-v3.sql: 483538872aa35c6fd414fe1523b7a59554a3a488aa83a8fa14734c2d89953cd7
+  docs/dag.yaml: 5befaa909798879cafdb7b6ed509befd49d036f068411bfba7038f3b4dd58711
+  docs/glossary.md: 05dceb098bed9c3176f0c8a60131a8d153657edfae8e442be0cb9a78671d9e01
+  docs/mappings.xlsx: edcea1d852d3aa196f3083bde977f6a6b27404238caa85e6b5ff19cdc7fc773c
+  docs/rules.yaml: c649b339e1aa6cb884ae0b0015ecb7ec7fbf5b831a1d9008f5e64038b1ef57dc
+refs:
+  schema:
+    role: catalog
+    path: docs/catalog-v3.sql
+    locator: lines 1-2
+    format: ddl-v1
+  terms:
+    role: glossary
+    path: docs/glossary.md
+    locator: Revenue v3, lines 2-4
+    review: DEMO-01
+  graph:
+    role: dag
+    path: docs/dag.yaml
+    locator: edges
+    format: edges-v1
+  oracle:
+    role: expected
+    path: docs/acceptance.yaml
+    locator: checks
+    format: controls-v1
+  policy:
+    role: expected
+    path: docs/acceptance.md
+    locator: DEMO-01
+    review: DEMO-01
+  B_lines_LineId:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: B_lines!A2:E2
+  B_lines_ChannelCode:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: B_lines!A3:E3
+  B_lines_NetAmount:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: B_lines!A4:E4
+  B_lines_Currency:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: B_lines!A5:E5
+  B_lines_Status:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: B_lines!A6:E6
+  B_lines_BusinessDate:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: B_lines!A7:E7
+  B_lines_rules:
+    role: mapping
+    path: docs/rules.yaml
+    locator: B_lines
+    format: rules-v1
+  B_channel_ChannelCode:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: B_channel!A2:E2
+  B_channel_Name:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: B_channel!A3:E3
+  B_channel_rules:
+    role: mapping
+    path: docs/rules.yaml
+    locator: B_channel
+    format: rules-v1
+  S_lines_LineId:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: S_lines!A2:E2
+  S_lines_ChannelCode:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: S_lines!A3:E3
+  S_lines_NetAmount:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: S_lines!A4:E4
+  S_lines_Currency:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: S_lines!A5:E5
+  S_lines_Status:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: S_lines!A6:E6
+  S_lines_BusinessDate:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: S_lines!A7:E7
+  S_lines_rules:
+    role: mapping
+    path: docs/rules.yaml
+    locator: S_lines
+    format: rules-v1
+  S_channel_ChannelCode:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: S_channel!A2:E2
+  S_channel_Name:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: S_channel!A3:E3
+  S_channel_rules:
+    role: mapping
+    path: docs/rules.yaml
+    locator: S_channel
+    format: rules-v1
+  G_revenue_BusinessDate:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: G_revenue!A2:E2
+  G_revenue_Currency:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: G_revenue!A3:E3
+  G_revenue_ChannelCode:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: G_revenue!A4:E4
+  G_revenue_Total:
+    role: mapping
+    path: docs/mappings.xlsx
+    format: mapping-v1
+    locator: G_revenue!A5:E5
+  G_revenue_rules:
+    role: mapping
+    path: docs/rules.yaml
+    locator: G_revenue
+    format: rules-v1
+domain: Revenue
+decision: 'Synthetic worked example only: DEMO-01 selects v3 over v2 and all five
+  mapping sheets.'

@@ -1,0 +1,71 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "tenant": {
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "title": "Tenant",
+      "type": "string"
+    },
+    "workspace": {
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "title": "Workspace",
+      "type": "string"
+    },
+    "lakehouse": {
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "title": "Lakehouse",
+      "type": "string"
+    },
+    "sql": {
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "title": "Sql",
+      "type": "string"
+    },
+    "cluster": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cluster"
+    },
+    "lake_connection": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lake Connection"
+    },
+    "approver_public_key": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Approver Public Key",
+      "type": "string"
+    },
+    "collector_public_key": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Collector Public Key",
+      "type": "string"
+    }
+  },
+  "required": [
+    "tenant",
+    "workspace",
+    "lakehouse",
+    "sql",
+    "approver_public_key",
+    "collector_public_key"
+  ],
+  "title": "Trust",
+  "type": "object"
+}

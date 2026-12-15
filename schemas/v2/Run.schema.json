@@ -1,0 +1,382 @@
+{
+  "$defs": {
+    "CopyStats": {
+      "additionalProperties": false,
+      "properties": {
+        "rows_read": {
+          "minimum": 0,
+          "title": "Rows Read",
+          "type": "integer"
+        },
+        "rows_copied": {
+          "minimum": 0,
+          "title": "Rows Copied",
+          "type": "integer"
+        },
+        "rows_rejected": {
+          "minimum": 0,
+          "title": "Rows Rejected",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rows_read",
+        "rows_copied",
+        "rows_rejected"
+      ],
+      "title": "CopyStats",
+      "type": "object"
+    },
+    "Observation": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "items": {
+                "patternProperties": {
+                  "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "maxItems": 1001,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rows"
+        },
+        "totals": {
+          "default": {},
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+              "type": "string"
+            }
+          },
+          "title": "Totals",
+          "type": "object"
+        }
+      },
+      "required": [
+        "count"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "Readback": {
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Step",
+          "type": "string"
+        },
+        "batch": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Batch",
+          "type": "string"
+        },
+        "target": {
+          "pattern": "^mb_[A-Za-z][A-Za-z0-9_]{0,62}_[a-f0-9]{16}$",
+          "title": "Target",
+          "type": "string"
+        },
+        "run": {
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "title": "Run",
+          "type": "string"
+        },
+        "lakehouse": {
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "title": "Lakehouse",
+          "type": "string"
+        },
+        "wrong_batch": {
+          "minimum": 0,
+          "title": "Wrong Batch",
+          "type": "integer"
+        },
+        "actual": {
+          "$ref": "#/$defs/Observation"
+        },
+        "activity_id": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity Id"
+        },
+        "query_id": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query Id"
+        },
+        "response_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response Sha256"
+        }
+      },
+      "required": [
+        "step",
+        "batch",
+        "target",
+        "run",
+        "lakehouse",
+        "wrong_batch",
+        "actual"
+      ],
+      "title": "Readback",
+      "type": "object"
+    },
+    "Signal": {
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Step",
+          "type": "string"
+        },
+        "batch": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Batch",
+          "type": "string"
+        },
+        "target": {
+          "pattern": "^mb_[A-Za-z][A-Za-z0-9_]{0,62}_[a-f0-9]{16}$",
+          "title": "Target",
+          "type": "string"
+        },
+        "run": {
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "title": "Run",
+          "type": "string"
+        },
+        "design": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Design",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "batch",
+        "target",
+        "run",
+        "design",
+        "count",
+        "status"
+      ],
+      "title": "Signal",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "evidence": {
+      "enum": [
+        "live",
+        "simulated"
+      ],
+      "title": "Evidence",
+      "type": "string"
+    },
+    "review_id": {
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "title": "Review Id",
+      "type": "string"
+    },
+    "signature": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{128}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Signature"
+    },
+    "bound_at": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Bound At"
+    },
+    "started_at": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Started At"
+    },
+    "deployed_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Deployed Sha256"
+    },
+    "copy_stats": {
+      "default": {},
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+          "$ref": "#/$defs/CopyStats"
+        }
+      },
+      "title": "Copy Stats",
+      "type": "object"
+    },
+    "workspace": {
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "title": "Workspace",
+      "type": "string"
+    },
+    "pipeline": {
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "title": "Pipeline",
+      "type": "string"
+    },
+    "run": {
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "title": "Run",
+      "type": "string"
+    },
+    "approval": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Approval",
+      "type": "string"
+    },
+    "bound_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Bound Digest",
+      "type": "string"
+    },
+    "job": {
+      "enum": [
+        "Completed",
+        "Failed",
+        "Cancelled",
+        "InProgress",
+        "NotStarted",
+        "Deduped"
+      ],
+      "title": "Job",
+      "type": "string"
+    },
+    "signals": {
+      "items": {
+        "$ref": "#/$defs/Signal"
+      },
+      "title": "Signals",
+      "type": "array"
+    },
+    "readbacks": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Readback"
+      },
+      "title": "Readbacks",
+      "type": "array"
+    },
+    "failed_activities": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+        "type": "string"
+      },
+      "title": "Failed Activities",
+      "type": "array"
+    }
+  },
+  "required": [
+    "evidence",
+    "review_id",
+    "workspace",
+    "pipeline",
+    "run",
+    "approval",
+    "bound_digest",
+    "job",
+    "signals"
+  ],
+  "title": "Run",
+  "type": "object"
+}

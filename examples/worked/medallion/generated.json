@@ -1,0 +1,29 @@
+{
+  "design": "603036ffc0d184edb1bbf31a9fcc2d5ec6e9d76c065f282df18bd024036935fb",
+  "decision": "SYNTHETIC-LOCAL-EXAMPLE-ONLY",
+  "files": {
+    "check_B_lines.Notebook/.platform": "74ea100b874378c7acc44fbc57a8a5aef84dfc6327c0a57359976ec477c82503",
+    "check_B_lines.Notebook/notebook-content.py": "186fa1e1a0703061aa73031ba194458bbc2ec0f938e665d317acd5a7a78d207c",
+    "check_B_channel.Notebook/.platform": "438648217c39ba6bc883d763b99f9b8d6b531f7ea7485f0818dbfd53fd0eb49f",
+    "check_B_channel.Notebook/notebook-content.py": "932dc1aa90242c0750a2bec88136dc8ad1aa325cf850fb646a0158b35c1be4f9",
+    "S_lines.Notebook/.platform": "d05b79e079b65d419ed0c027bfc93839dc243af945a8d8e93ddbde173219751a",
+    "S_lines.Notebook/notebook-content.py": "d9e79bd99a474a956fb500d0ef3be675c3437b4b06a8ab57fa58d065afad220d",
+    "check_S_lines.Notebook/.platform": "79357f8797bc0c220c19fcb96c6d8ba045c51173c948110381d498baa889567b",
+    "check_S_lines.Notebook/notebook-content.py": "20bc86c5895e7d68060375557904522aeddeef536ade908efc16533cd2fdbd4e",
+    "S_channel.Dataflow/.platform": "a891858579550a4b8c9f2699f641950ae25d37ce3c0c2fc3dc33197562a66b12",
+    "S_channel.Dataflow/mashup.pq": "2fbc61a91e1aad18026550d7c23cf9665315a6ee279530cd50c158154e286335",
+    "S_channel.Dataflow/queryMetadata.json": "1671ff0a90d1860372c888b01ac329e22049037733dd2cd654f2cfb56ef4e805",
+    "check_S_channel.Notebook/.platform": "9b770ac27e4a054f7198c8566cdcfaca49275af5a935eedccd5ae0d3d5eccd68",
+    "check_S_channel.Notebook/notebook-content.py": "f95ca7ab9129215ddb1f8a247112e42546031f9835548efcdf45b85a350ee559",
+    "G_revenue.Notebook/.platform": "cc46979307f7e36e5ec306311f3e7362230441efd010426453ff23914bdc4ec1",
+    "G_revenue.Notebook/notebook-content.py": "03a9f14471b86a8cf8778846fd5f4fc9df61f2ae122417f359c81b94586bd38b",
+    "check_G_revenue.Notebook/.platform": "95051d0a35b733e596aef29f4053c43b93ea0b94462e2ac383c0a787a9934941",
+    "check_G_revenue.Notebook/notebook-content.py": "2e02874ae3cd4cecd8f5ebb96e66415dd4c1a707581d2fa0222b0f4ed9335088",
+    "DailyRevenue.DataPipeline/.platform": "bd9e9fdcffab82890e3f80a448f92150437048a197ec094d02919d6c4c79d242",
+    "DailyRevenue.DataPipeline/pipeline-content.json": "2870643ee4cf1b500cd7ade98b44f91f755e8ec8ea47ce6ac5bc6a2661476f85"
+  },
+  "reports": {
+    "medallion/lineage.json": "ac761ee2fa834c2eb754707fa6729d10dae5c3e5d5bd09bbba8185100413271d",
+    "medallion/design.md": "209d31abc8df64231652728eaaed5f89ce3afec8dab29630b3a7c59e7873c888"
+  }
+}

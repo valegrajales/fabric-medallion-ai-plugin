@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "check_S_channel"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "aca4a8ab-9294-52ec-ba0f-048197eeaca8"
+  }
+}

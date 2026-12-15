@@ -1,0 +1,26 @@
+{
+  "formatVersion": "202502",
+  "name": "S_channel",
+  "allowNativeQueries": false,
+  "queriesMetadata": {
+    "mb_silver_channel_3345ca77339c8a23_candidate": {
+      "queryName": "mb_silver_channel_3345ca77339c8a23_candidate",
+      "queryId": "64540109-5df3-5592-a0c9-a34bf8e51ec5",
+      "isHidden": false,
+      "loadEnabled": true
+    },
+    "mb_silver_channel_3345ca77339c8a23_candidate_DataDestination": {
+      "queryName": "mb_silver_channel_3345ca77339c8a23_candidate_DataDestination",
+      "queryId": "c033f8eb-ecfd-51e3-a746-84be80761397",
+      "isHidden": true,
+      "loadEnabled": false
+    }
+  },
+  "connections": [
+    {
+      "connectionId": "{\"ClusterId\": \"{{cluster}}\", \"DatasourceId\": \"{{lake_connection}}\"}",
+      "kind": "Lakehouse",
+      "path": "Lakehouse"
+    }
+  ]
+}

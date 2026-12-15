@@ -1,0 +1,327 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "name": "B_lines",
+        "type": "Copy",
+        "typeProperties": {
+          "source": {
+            "type": "SqlServerSource",
+            "sqlReaderQuery": "SELECT CAST([LineId] AS int) AS [LineId], [ChannelCode] AS [ChannelCode], [NetAmount] AS [NetAmount], [Currency] AS [Currency], [Status] AS [Status], [BusinessDate] AS [BusinessDate], CAST('s001' AS varchar(63)) AS [mb_batch], 'MedallionDemo.dbo.OrderLines' AS [mb_source], CAST(SYSUTCDATETIME() AS datetime2(6)) AS [mb_ingested_at] FROM [dbo].[OrderLines]",
+            "datasetSettings": {
+              "type": "SqlServerTable",
+              "schema": [],
+              "typeProperties": {
+                "schema": "dbo",
+                "table": "OrderLines",
+                "database": "MedallionDemo"
+              },
+              "externalReferences": {
+                "connection": "{{sql}}"
+              }
+            }
+          },
+          "sink": {
+            "type": "LakehouseTableSink",
+            "tableActionOption": "OverwriteSchema",
+            "datasetSettings": {
+              "type": "LakehouseTable",
+              "linkedService": {
+                "name": "Lakehouse",
+                "properties": {
+                  "type": "Lakehouse",
+                  "typeProperties": {
+                    "workspaceId": "{{workspace}}",
+                    "artifactId": "{{lakehouse}}",
+                    "rootFolder": "Tables"
+                  }
+                }
+              },
+              "schema": [],
+              "typeProperties": {
+                "table": "mb_bronze_lines_1d1b5486bf3d7a09_candidate"
+              }
+            }
+          },
+          "enableStaging": false
+        },
+        "dependsOn": [],
+        "policy": {
+          "retry": 0,
+          "secureInput": true,
+          "secureOutput": false
+        }
+      },
+      {
+        "name": "check_B_lines",
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "{{item:check_B_lines}}",
+          "workspaceId": "{{workspace}}",
+          "parameters": {
+            "mb_run": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "B_lines",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "retry": 0,
+          "secureInput": true,
+          "secureOutput": false
+        }
+      },
+      {
+        "name": "B_channel",
+        "type": "Copy",
+        "typeProperties": {
+          "source": {
+            "type": "SqlServerSource",
+            "sqlReaderQuery": "SELECT [ChannelCode] AS [ChannelCode], [Name] AS [Name], CAST('s001' AS varchar(63)) AS [mb_batch], 'MedallionDemo.dbo.Channel' AS [mb_source], CAST(SYSUTCDATETIME() AS datetime2(6)) AS [mb_ingested_at] FROM [dbo].[Channel]",
+            "datasetSettings": {
+              "type": "SqlServerTable",
+              "schema": [],
+              "typeProperties": {
+                "schema": "dbo",
+                "table": "Channel",
+                "database": "MedallionDemo"
+              },
+              "externalReferences": {
+                "connection": "{{sql}}"
+              }
+            }
+          },
+          "sink": {
+            "type": "LakehouseTableSink",
+            "tableActionOption": "OverwriteSchema",
+            "datasetSettings": {
+              "type": "LakehouseTable",
+              "linkedService": {
+                "name": "Lakehouse",
+                "properties": {
+                  "type": "Lakehouse",
+                  "typeProperties": {
+                    "workspaceId": "{{workspace}}",
+                    "artifactId": "{{lakehouse}}",
+                    "rootFolder": "Tables"
+                  }
+                }
+              },
+              "schema": [],
+              "typeProperties": {
+                "table": "mb_bronze_channel_e6d0d1aef420c568_candidate"
+              }
+            }
+          },
+          "enableStaging": false
+        },
+        "dependsOn": [],
+        "policy": {
+          "retry": 0,
+          "secureInput": true,
+          "secureOutput": false
+        }
+      },
+      {
+        "name": "check_B_channel",
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "{{item:check_B_channel}}",
+          "workspaceId": "{{workspace}}",
+          "parameters": {
+            "mb_run": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "B_channel",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "retry": 0,
+          "secureInput": true,
+          "secureOutput": false
+        }
+      },
+      {
+        "name": "S_lines",
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "{{item:S_lines}}",
+          "workspaceId": "{{workspace}}"
+        },
+        "dependsOn": [
+          {
+            "activity": "check_B_lines",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "retry": 0,
+          "secureInput": true,
+          "secureOutput": false
+        }
+      },
+      {
+        "name": "check_S_lines",
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "{{item:check_S_lines}}",
+          "workspaceId": "{{workspace}}",
+          "parameters": {
+            "mb_run": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "S_lines",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "retry": 0,
+          "secureInput": true,
+          "secureOutput": false
+        }
+      },
+      {
+        "name": "S_channel",
+        "type": "RefreshDataFlow",
+        "typeProperties": {
+          "dataflowId": "{{item:S_channel}}",
+          "workspaceId": "{{workspace}}"
+        },
+        "dependsOn": [
+          {
+            "activity": "check_B_channel",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "retry": 0,
+          "secureInput": true,
+          "secureOutput": false
+        }
+      },
+      {
+        "name": "check_S_channel",
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "{{item:check_S_channel}}",
+          "workspaceId": "{{workspace}}",
+          "parameters": {
+            "mb_run": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "S_channel",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "retry": 0,
+          "secureInput": true,
+          "secureOutput": false
+        }
+      },
+      {
+        "name": "G_revenue",
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "{{item:G_revenue}}",
+          "workspaceId": "{{workspace}}"
+        },
+        "dependsOn": [
+          {
+            "activity": "check_S_lines",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "check_S_channel",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "retry": 0,
+          "secureInput": true,
+          "secureOutput": false
+        }
+      },
+      {
+        "name": "check_G_revenue",
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "{{item:check_G_revenue}}",
+          "workspaceId": "{{workspace}}",
+          "parameters": {
+            "mb_run": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "dependsOn": [
+          {
+            "activity": "G_revenue",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "retry": 0,
+          "secureInput": true,
+          "secureOutput": false
+        }
+      }
+    ]
+  }
+}

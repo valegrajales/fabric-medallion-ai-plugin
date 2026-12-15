@@ -1,0 +1,594 @@
+{
+  "B_lines": {
+    "producer": "DailyRevenue",
+    "target": "mb_bronze_lines_1d1b5486bf3d7a09",
+    "domain": "Revenue",
+    "rules": {
+      "role": "mapping",
+      "path": "docs/rules.yaml",
+      "locator": "B_lines",
+      "format": "rules-v1",
+      "review": null,
+      "header_row": 1,
+      "headers": {}
+    },
+    "catalog": {
+      "role": "catalog",
+      "path": "docs/catalog-v3.sql",
+      "locator": "lines 1-2",
+      "format": "ddl-v1",
+      "review": null,
+      "header_row": 1,
+      "headers": {}
+    },
+    "logical_target": "bronze_lines",
+    "inputs": [],
+    "source_table": "dbo.OrderLines",
+    "parents": [],
+    "keys": [
+      "LineId"
+    ],
+    "filter": null,
+    "join_keys": [],
+    "window": null,
+    "distinct_rows": false,
+    "gate": "check_B_lines",
+    "controls": {
+      "role": "expected",
+      "path": "docs/acceptance.yaml",
+      "locator": "checks",
+      "format": "controls-v1",
+      "review": null,
+      "header_row": 1,
+      "headers": {},
+      "step": "B_lines"
+    },
+    "fields": {
+      "LineId": {
+        "source": "LineId",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "int",
+        "ref": "B_lines_LineId",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "B_lines!A2:E2",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "ChannelCode": {
+        "source": "ChannelCode",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "string",
+        "ref": "B_lines_ChannelCode",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "B_lines!A3:E3",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "NetAmount": {
+        "source": "NetAmount",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "decimal(19,4)",
+        "ref": "B_lines_NetAmount",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "B_lines!A4:E4",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "Currency": {
+        "source": "Currency",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "string",
+        "ref": "B_lines_Currency",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "B_lines!A5:E5",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "Status": {
+        "source": "Status",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "string",
+        "ref": "B_lines_Status",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "B_lines!A6:E6",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "BusinessDate": {
+        "source": "BusinessDate",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "date",
+        "ref": "B_lines_BusinessDate",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "B_lines!A7:E7",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      }
+    }
+  },
+  "B_channel": {
+    "producer": "DailyRevenue",
+    "target": "mb_bronze_channel_e6d0d1aef420c568",
+    "domain": "Revenue",
+    "rules": {
+      "role": "mapping",
+      "path": "docs/rules.yaml",
+      "locator": "B_channel",
+      "format": "rules-v1",
+      "review": null,
+      "header_row": 1,
+      "headers": {}
+    },
+    "catalog": {
+      "role": "catalog",
+      "path": "docs/catalog-v3.sql",
+      "locator": "lines 1-2",
+      "format": "ddl-v1",
+      "review": null,
+      "header_row": 1,
+      "headers": {}
+    },
+    "logical_target": "bronze_channel",
+    "inputs": [],
+    "source_table": "dbo.Channel",
+    "parents": [],
+    "keys": [
+      "ChannelCode"
+    ],
+    "filter": null,
+    "join_keys": [],
+    "window": null,
+    "distinct_rows": false,
+    "gate": "check_B_channel",
+    "controls": {
+      "role": "expected",
+      "path": "docs/acceptance.yaml",
+      "locator": "checks",
+      "format": "controls-v1",
+      "review": null,
+      "header_row": 1,
+      "headers": {},
+      "step": "B_channel"
+    },
+    "fields": {
+      "ChannelCode": {
+        "source": "ChannelCode",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "string",
+        "ref": "B_channel_ChannelCode",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "B_channel!A2:E2",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "Name": {
+        "source": "Name",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "string",
+        "ref": "B_channel_Name",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "B_channel!A3:E3",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      }
+    }
+  },
+  "S_lines": {
+    "producer": "S_lines",
+    "target": "mb_silver_lines_e3ed7864d457ff73",
+    "domain": "Revenue",
+    "rules": {
+      "role": "mapping",
+      "path": "docs/rules.yaml",
+      "locator": "S_lines",
+      "format": "rules-v1",
+      "review": null,
+      "header_row": 1,
+      "headers": {}
+    },
+    "catalog": null,
+    "logical_target": "silver_lines",
+    "inputs": [
+      "mb_bronze_lines_1d1b5486bf3d7a09"
+    ],
+    "source_table": null,
+    "parents": [
+      "B_lines"
+    ],
+    "keys": [
+      "LineId"
+    ],
+    "filter": null,
+    "join_keys": [],
+    "window": null,
+    "distinct_rows": false,
+    "gate": "check_S_lines",
+    "controls": {
+      "role": "expected",
+      "path": "docs/acceptance.yaml",
+      "locator": "checks",
+      "format": "controls-v1",
+      "review": null,
+      "header_row": 1,
+      "headers": {},
+      "step": "S_lines"
+    },
+    "fields": {
+      "LineId": {
+        "source": "LineId",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "int",
+        "ref": "S_lines_LineId",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "S_lines!A2:E2",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "ChannelCode": {
+        "source": "ChannelCode",
+        "side": "a",
+        "op": "upper_trim",
+        "equals": null,
+        "dtype": "string",
+        "ref": "S_lines_ChannelCode",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "S_lines!A3:E3",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "NetAmount": {
+        "source": "NetAmount",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "decimal(19,4)",
+        "ref": "S_lines_NetAmount",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "S_lines!A4:E4",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "Currency": {
+        "source": "Currency",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "string",
+        "ref": "S_lines_Currency",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "S_lines!A5:E5",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "Status": {
+        "source": "Status",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "string",
+        "ref": "S_lines_Status",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "S_lines!A6:E6",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "BusinessDate": {
+        "source": "BusinessDate",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "date",
+        "ref": "S_lines_BusinessDate",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "S_lines!A7:E7",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      }
+    }
+  },
+  "S_channel": {
+    "producer": "S_channel",
+    "target": "mb_silver_channel_3345ca77339c8a23",
+    "domain": "Revenue",
+    "rules": {
+      "role": "mapping",
+      "path": "docs/rules.yaml",
+      "locator": "S_channel",
+      "format": "rules-v1",
+      "review": null,
+      "header_row": 1,
+      "headers": {}
+    },
+    "catalog": null,
+    "logical_target": "silver_channel",
+    "inputs": [
+      "mb_bronze_channel_e6d0d1aef420c568"
+    ],
+    "source_table": null,
+    "parents": [
+      "B_channel"
+    ],
+    "keys": [
+      "ChannelCode"
+    ],
+    "filter": null,
+    "join_keys": [],
+    "window": null,
+    "distinct_rows": false,
+    "gate": "check_S_channel",
+    "controls": {
+      "role": "expected",
+      "path": "docs/acceptance.yaml",
+      "locator": "checks",
+      "format": "controls-v1",
+      "review": null,
+      "header_row": 1,
+      "headers": {},
+      "step": "S_channel"
+    },
+    "fields": {
+      "ChannelCode": {
+        "source": "ChannelCode",
+        "side": "a",
+        "op": "upper_trim",
+        "equals": null,
+        "dtype": "string",
+        "ref": "S_channel_ChannelCode",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "S_channel!A2:E2",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "Name": {
+        "source": "Name",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "string",
+        "ref": "S_channel_Name",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "S_channel!A3:E3",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      }
+    }
+  },
+  "G_revenue": {
+    "producer": "G_revenue",
+    "target": "mb_gold_revenue_0af926ee4286a34a",
+    "domain": "Revenue",
+    "rules": {
+      "role": "mapping",
+      "path": "docs/rules.yaml",
+      "locator": "G_revenue",
+      "format": "rules-v1",
+      "review": null,
+      "header_row": 1,
+      "headers": {}
+    },
+    "catalog": null,
+    "logical_target": "gold_revenue",
+    "inputs": [
+      "mb_silver_lines_e3ed7864d457ff73",
+      "mb_silver_channel_3345ca77339c8a23"
+    ],
+    "source_table": null,
+    "parents": [
+      "S_lines",
+      "S_channel"
+    ],
+    "keys": [
+      "BusinessDate",
+      "Currency",
+      "ChannelCode"
+    ],
+    "filter": {
+      "column": "Status",
+      "equals": "PAID"
+    },
+    "join_keys": [
+      "ChannelCode"
+    ],
+    "window": null,
+    "distinct_rows": false,
+    "gate": "check_G_revenue",
+    "controls": {
+      "role": "expected",
+      "path": "docs/acceptance.yaml",
+      "locator": "checks",
+      "format": "controls-v1",
+      "review": null,
+      "header_row": 1,
+      "headers": {},
+      "step": "G_revenue"
+    },
+    "fields": {
+      "BusinessDate": {
+        "source": "BusinessDate",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "date",
+        "ref": "G_revenue_BusinessDate",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "G_revenue!A2:E2",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "Currency": {
+        "source": "Currency",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "string",
+        "ref": "G_revenue_Currency",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "G_revenue!A3:E3",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "ChannelCode": {
+        "source": "ChannelCode",
+        "side": "a",
+        "op": "identity",
+        "equals": null,
+        "dtype": "string",
+        "ref": "G_revenue_ChannelCode",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "G_revenue!A4:E4",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      },
+      "Total": {
+        "source": "NetAmount",
+        "side": "a",
+        "op": "sum",
+        "equals": null,
+        "dtype": "decimal(38,4)",
+        "ref": "G_revenue_Total",
+        "nullable": false,
+        "evidence": {
+          "role": "mapping",
+          "path": "docs/mappings.xlsx",
+          "locator": "G_revenue!A5:E5",
+          "format": "mapping-v1",
+          "review": null,
+          "header_row": 1,
+          "headers": {}
+        }
+      }
+    }
+  }
+}

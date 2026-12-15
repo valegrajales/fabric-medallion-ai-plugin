@@ -1,0 +1,47 @@
+from collections import Counter
+import json
+from uuid import UUID
+from pyspark.sql import functions as F
+
+def check(df):
+    schema = dict(types, mb_batch="string")
+    if origin:
+        schema.update(mb_source="string", mb_ingested_at="timestamp")
+    if len(df.dtypes) != len(schema) or dict(df.dtypes) != schema:
+        raise ValueError("Unexpected persisted schema: " + str(df.dtypes))
+    count = df.count()
+    if count != expected["count"]:
+        raise ValueError(f"Count mismatch: {count} vs {expected['count']}")
+    bad = F.col("mb_batch").isNull() | (F.col("mb_batch") != batch)
+    if origin:
+        bad = bad | F.col("mb_source").isNull() | (F.col("mb_source") != origin) | F.col("mb_ingested_at").isNull()
+    for key in required:
+        bad = bad | F.col(key).isNull()
+    if df.where(bad).limit(1).count():
+        raise ValueError("Wrong batch or null in a required field")
+    if df.select(*keys).distinct().count() != count:
+        raise ValueError("Duplicate business key")
+    if expected["rows"] is not None:
+        wanted = Counter(typed_row(r, types) for r in expected["rows"])
+        if Counter(typed_row(r, types) for r in df.toLocalIterator()) != wanted:
+            raise ValueError("Approved fixture mismatch")
+    for key, total in expected["totals"].items():
+        actual = 0 if count == 0 else df.agg(F.sum(key)).first()[0]
+        if actual is None or Decimal(str(actual)) != Decimal(total):
+            raise ValueError("Control total mismatch: " + key)
+    return count
+
+if not UUID(mb_run).int:
+    raise ValueError("Require a pipeline run ID")
+spark.conf.set("spark.sql.ansi.enabled", "true")
+candidate = spark.table(target + "_candidate")
+check(candidate)
+if not spark.catalog.tableExists(target):
+    candidate.write.format("delta").mode("errorifexists").saveAsTable(target)
+persisted = spark.table(target)
+observed = check(persisted)
+# Equal counts plus a multiset difference test also protect unchanged-total replays.
+if candidate.select(*types).exceptAll(persisted.select(*types)).limit(1).count():
+    raise ValueError("Replay or publication differs from the immutable snapshot")
+notebookutils.notebook.exit(json.dumps(dict(step=step, batch=batch, design=design,
+    run=mb_run, count=observed, status="PASS", target=target)))

@@ -1,0 +1,1 @@
+Synthetic owner decision DEMO-01. Expect 4 lines, one channel W, USD 28.0000 and EUR 7.5000. A failed check prevents dependent publication. Frozen snapshot s001; replay replaces only candidates. Published snapshots are immutable and can only be reused on an exact match.
