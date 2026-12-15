@@ -21,6 +21,22 @@ def activities(files):
     return {a["name"]: a for a in data["properties"]["activities"]}
 
 
+def test_copilot_marketplace_resolves_documented_plugin():
+    root = Path(__file__).resolve().parents[1]
+    catalog = json.loads((root / ".github" / "plugin" / "marketplace.json").read_bytes())
+    entry = next(item for item in catalog["plugins"] if item["name"] == "fabric-medallion")
+    plugin = root / entry["source"]
+    manifest = json.loads((plugin / "plugin.json").read_bytes())
+    assert (entry["name"], entry["version"]) == (manifest["name"], manifest["version"])
+    readme = (root / "README.md").read_text(encoding="utf-8").splitlines()
+    assert f'/plugin install {manifest["name"]}@{catalog["name"]}' in readme
+    assert (plugin / "requirements.txt").is_file() and (plugin / "builder.py").is_file()
+    assert (plugin / "com.github.copilot" / "agents" / "FabricMedallionBuilder.agent.md").is_file()
+    assert {skill.parent.name for skill in (plugin / "skills").glob("*/SKILL.md")} == {
+        "fabric-medallion", "discover-data-specs", "design-medallion", "generate-fabric-items", "verify-fabric-dev"
+    }
+
+
 def test_distributed_example_and_schemas_are_current(tmp_path):
     root = Path(__file__).resolve().parents[1]
     for name, model in MODELS.items():
