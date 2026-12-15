@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 
-from src.contract import design
+from src.contract import Check, design
 from src.render import render
 from src.values import typed_value
 
@@ -29,8 +29,6 @@ def test_mismatched_types_are_rejected(value, kind):
 @pytest.fixture
 def gate(project, monkeypatch):
     ctx = design(project)
-    files, _ = render(ctx)
-    code = files["check_G_revenue.Notebook/notebook-content.py"].split("# CELL ********************\n", 1)[1]
     table = ctx[-1]["snapshots"]["G_revenue"]
     rows = ctx[2].checks["G_revenue"].rows
     spark, utils = MagicMock(), MagicMock()
@@ -49,11 +47,36 @@ def gate(project, monkeypatch):
     spark.table.side_effect = {table + "_candidate": candidate, table: persisted}.__getitem__
     spark.catalog.tableExists.return_value = True
 
-    def run():
+    def run(expected=None):
+        if expected is not None:
+            ctx[2].checks["G_revenue"] = expected
+        files, _ = render(ctx)
+        code = files["check_G_revenue.Notebook/notebook-content.py"].split("# CELL ********************\n", 1)[1]
         exec(code, {"spark": spark, "notebookutils": utils, "mb_run": str(uuid4())})
         return json.loads(utils.notebook.exit.call_args.args[0])
 
     return run, spark, utils, candidate, persisted, delta, rows
+
+
+def test_empty_gate_checks_zero_total_on_candidate_and_snapshot(gate):
+    run, _, utils, candidate, persisted, _, _ = gate
+    for frame in (candidate, persisted):
+        frame.count.return_value = frame.select.return_value.distinct.return_value.count.return_value = 0
+        frame.toLocalIterator.return_value = []
+        frame.agg.return_value.first.return_value = (None,)
+    assert run(Check(count=0, rows=[], totals={"Total": "0.0000"}))["count"] == 0
+    with pytest.raises(ValueError, match="Control total mismatch"):
+        run(Check(count=0, rows=[], totals={"Total": "0.0001"}))
+    assert utils.notebook.exit.call_count == 1
+
+
+@pytest.mark.parametrize("actual", [None, 1])
+def test_nonempty_gate_does_not_substitute_zero(gate, actual):
+    run, _, utils, candidate, _, _, _ = gate
+    candidate.agg.return_value.first.return_value = (actual,)
+    with pytest.raises(ValueError, match="Control total mismatch"):
+        run(Check(count=2, totals={"Total": "0.0000"}))
+    utils.notebook.exit.assert_not_called()
 
 
 def test_replay_checks_existing_snapshot_without_replacing_it(gate):

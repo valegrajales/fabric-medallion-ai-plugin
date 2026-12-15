@@ -132,6 +132,22 @@ def test_only_attested_live_evidence_can_pass(scenario):
     assert verify(*params, sign(run))["status"] == "UNVERIFIED"
 
 
+def test_bundle_binds_receipt_contents_not_nested_key_order(scenario):
+    params, pkg, run, _, sign = scenario
+    recheck = params[-1]
+    data = recheck.model_dump()
+    data["tools"] = dict(reversed(data["tools"].items()))
+    rows = data["sources"]["B_lines"]["actual"]["rows"]
+    rows[0] = dict(reversed(rows[0].items()))
+    reordered = Recheck.model_validate_json(json.dumps(data))
+    assert bundle(*params[:-1], reordered)["bound_digest"] == pkg["bound_digest"]
+    run.evidence = "live"
+    assert verify(*params[:-1], reordered, sign(run))["status"] == "PASS"
+    reordered.sources["B_lines"].query_id = uid()
+    with pytest.raises(ValueError, match="bundle"):
+        verify(*params[:-1], sign(reordered), run)
+
+
 def test_collector_cannot_confirm_changed_tools_or_definitions(scenario):
     params, _, run, _, sign = scenario
     recheck = params[-1]

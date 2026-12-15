@@ -12,7 +12,7 @@ import pytest
 from builder import MODELS, exit_code
 from pilot import make
 from src.contract import Filter, Range, design
-from src.dev import source_queries
+from src.dev import audit_queries, source_queries
 from src.render import build, copy_activity, render
 
 
@@ -92,6 +92,11 @@ def test_incremental_source_predicates(project):
     assert sql.endswith("WHERE [Status] = N'PAID' AND [LineId] > 99 AND [LineId] <= 101")
 
 
+def translate_tsql(query):
+    query = query.replace("SYSUTCDATETIME() AS datetime2(6)", "current_timestamp AS timestamp")
+    return re.sub(r"\[(\w+)\]", r'"\1"', query.replace("COUNT_BIG", "COUNT"))
+
+
 def test_source_etl_and_control_queries_cover_the_same_slice(project):
     ctx = design(project)
     step = ctx[3][0]
@@ -104,12 +109,47 @@ def test_source_etl_and_control_queries_cover_the_same_slice(project):
         db.execute("CREATE SCHEMA dbo")
         for name in ("catalog-v3.sql", "fixture.sql"):
             db.execute((project / "docs" / name).read_text(encoding="utf-8"))
-        def translate(query):
-            query = query.replace("SYSUTCDATETIME() AS datetime2(6)", "current_timestamp AS timestamp")
-            return re.sub(r"\[(\w+)\]", r'"\1"', query.replace("COUNT_BIG", "COUNT"))
-        rows = db.sql(translate(sql)).fetchall()
+        rows = db.sql(translate_tsql(sql)).fetchall()
         assert {row[0] for row in rows} == {100, 102, 103}
-        assert db.sql(translate(control)).fetchone() == (3, Decimal("35.5000"))
+        assert db.sql(translate_tsql(control)).fetchone() == (3, Decimal("35.5000"))
+
+
+@pytest.mark.parametrize("dtype,amount", [("int", 2_000_000_000), ("bigint", 5_000_000_000_000_000_000)])
+def test_control_queries_widen_integers_before_sum(project, dtype, amount):
+    ctx = design(project)
+    columns = ctx[3][0].columns
+    columns["Amount"] = columns["LineId"].model_copy(update={"source": "RawAmount", "dtype": dtype})
+    ctx[2].checks["B_lines"].totals = {"Amount": str(2 * amount), "NetAmount": "1.2345"}
+    source = source_queries(ctx)["B_lines"][0]
+    readback = audit_queries(ctx)["B_lines"][0]
+    # DuckDB widens SUM(int) implicitly, unlike SQL Server. Check the T-SQL operand too.
+    assert "SUM(CAST([RawAmount] AS decimal(38,0)))" in source
+    assert "SUM(CAST([Amount] AS decimal(38,0)))" in readback
+    with duckdb.connect(":memory:") as db:
+        db.execute("CREATE SCHEMA dbo")
+        db.execute(f"CREATE TABLE dbo.OrderLines (RawAmount {dtype}, NetAmount decimal(19,4))")
+        db.execute(f"INSERT INTO dbo.OrderLines VALUES ({amount}, 1.2344), ({amount}, 0.0001)")
+        db.execute(f"CREATE VIEW dbo.{ctx[-1]['snapshots']['B_lines']} AS "
+                   "SELECT RawAmount AS Amount, NetAmount, 's001' AS mb_batch FROM dbo.OrderLines")
+        for query in (source, readback):
+            assert db.sql(translate_tsql(query)).fetchone()[-2:] == (2 * amount, Decimal("1.2345"))
+
+
+def test_control_queries_only_zero_empty_sums(project):
+    ctx = design(project)
+    with duckdb.connect(":memory:") as db:
+        db.execute("CREATE SCHEMA dbo")
+        db.execute("CREATE TABLE dbo.OrderLines (NetAmount decimal(19,4))")
+        db.execute(f"CREATE VIEW dbo.{ctx[-1]['snapshots']['B_lines']} AS "
+                   "SELECT NetAmount, 's001' AS mb_batch FROM dbo.OrderLines")
+        source = translate_tsql(source_queries(ctx)["B_lines"][0])
+        readback = translate_tsql(audit_queries(ctx)["B_lines"][0])
+        for query in (source, readback):
+            row = db.sql(query).fetchone()
+            assert row[0] == 0 and str(row[-1]) == "0.0000"
+        db.execute("INSERT INTO dbo.OrderLines VALUES (NULL)")
+        assert db.sql(source).fetchone() == (1, None)
+        assert db.sql(readback).fetchone() == (1, 0, None)
 
 
 def test_idempotence_and_conflict(project):
@@ -166,8 +206,7 @@ def test_sql_semantics_and_negative_controls(project):
             db.execute((project / "docs" / name).read_text(encoding="utf-8"))
         for name in ("B_lines", "B_channel"):
             sql = activities(files)[name]["typeProperties"]["source"]["sqlReaderQuery"]
-            sql = sql.replace("SYSUTCDATETIME() AS datetime2(6)", "current_timestamp AS timestamp")
-            db.execute(f"CREATE TABLE {tables[name]} AS " + re.sub(r"\[(\w+)\]", r'"\1"', sql))
+            db.execute(f"CREATE TABLE {tables[name]} AS " + translate_tsql(sql))
         assert db.sql(f"SELECT DISTINCT mb_source, mb_ingested_at IS NOT NULL FROM {tables['B_lines']}").fetchall() == [
             ("MedallionDemo.dbo.OrderLines", True)]
         db.execute(f"CREATE TABLE {tables['S_lines']} AS " + notebook_sql(files, "S_lines")[0])

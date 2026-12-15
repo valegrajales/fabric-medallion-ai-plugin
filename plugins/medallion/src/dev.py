@@ -165,6 +165,18 @@ def check_ids(values):
         raise ValueError("Null or conflicting Dev IDs")
 
 
+def _total_fields(n, expected, *, source=False):
+    for key in expected.totals:
+        column = n.columns[key]
+        operand = f"[{column.source if source else key}]"
+        dtype = column.dtype
+        if dtype in ("int", "bigint"):
+            dtype = "decimal(38,0)"
+            operand = f"CAST({operand} AS {dtype})"
+        # Default to zero only for no rows. A nonempty all-null column must still return NULL.
+        yield f"CASE WHEN COUNT_BIG(*) = 0 THEN CAST(0 AS {dtype}) ELSE SUM({operand}) END AS [total_{key}]"
+
+
 def audit_queries(ctx):
     queries = {}
     for n in ctx[3]:
@@ -172,7 +184,7 @@ def audit_queries(ctx):
         expected = ctx[2].checks[n.id]
         fields = ["COUNT_BIG(*) AS [mb_count]",
                   f"COUNT_BIG(CASE WHEN [mb_batch] IS NULL OR [mb_batch] <> '{ctx[0].batch}' THEN 1 END) AS [mb_wrong_batch]"]
-        fields.extend(f"SUM([{key}]) AS [total_{key}]" for key in expected.totals)
+        fields.extend(_total_fields(n, expected))
         statements = [f"SELECT {', '.join(fields)} FROM {table}"]
         if expected.rows is not None:
             columns = ", ".join(f"[{key}]" for key in n.columns)
@@ -189,7 +201,7 @@ def source_queries(ctx):
         expected = ctx[2].checks[n.id]
         projection, suffix = ADAPTERS[ctx[0].adapter].query(n)
         fields = ["COUNT_BIG(*) AS [mb_count]"]
-        fields.extend(f"SUM([{n.columns[key].source}]) AS [total_{key}]" for key in expected.totals)
+        fields.extend(_total_fields(n, expected, source=True))
         statements = [f"SELECT {', '.join(fields)}{suffix}"]
         if expected.rows is not None:
             statements.append(f"SELECT TOP ({expected.count + 1}) {', '.join(projection)}{suffix}")
@@ -285,9 +297,10 @@ def _assemble(ctx, dev, plan, approval, recheck):
                  for path, text in files.items() if path.startswith(prefix) and not path.endswith(".platform")]
         operations.append({"name": name, "type": kind, "itemId": ids[name],
                            "workspaceId": dev.workspace, "definition": {"parts": parts}})
+    binding = [operations, digest(signed_bytes(recheck)), recheck.signature]
     return {"approval": approval.approval, "review_id": approval.review_id,
             "status": "PREPARED_NOT_RUN", "operations": operations, "lakehouse": dev.lakehouse,
-            "definitions_sha256": digest(operations), "bound_digest": digest([operations, recheck.model_dump()])}
+            "definitions_sha256": digest(operations), "bound_digest": digest(binding)}
 
 
 def reconcile(n, check, actual):

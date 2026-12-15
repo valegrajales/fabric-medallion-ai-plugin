@@ -107,7 +107,7 @@ def check(df):
         if Counter(typed_row(r, types) for r in df.toLocalIterator()) != wanted:
             raise ValueError("Approved fixture mismatch")
     for key, total in expected["totals"].items():
-        actual = df.agg(F.sum(key)).first()[0]
+        actual = 0 if count == 0 else df.agg(F.sum(key)).first()[0]
         if actual is None or Decimal(str(actual)) != Decimal(total):
             raise ValueError("Control total mismatch: " + key)
     return count
