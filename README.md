@@ -20,7 +20,7 @@ Then install the plugin:
 /plugin install fabric-medallion@medallion-tools
 ```
 
-**Verify:** Look for `fabric-medallion@medallion-tools` in `/plugin list`, `fabric-medallion:FabricMedallionBuilder` in `/agent` and the [five skills](#use-it-in-your-data-project) in `/skills list`.
+**Verify:** Look for `fabric-medallion@medallion-tools` in `/plugin list`, `FabricMedallionBuilder` in `/agent` and the [five skills](#use-it-in-your-data-project) in `/skills list`.
 
 If access fails, check your GitHub account (`/login`) and organization SSO authorization. If `medallion-tools` is already registered, check its source with `/plugin marketplace list` and use only one source at a time.
 
@@ -60,7 +60,7 @@ Give Copilot the printed interpreter path when it runs the compiler. For a local
 
 The plugin reads catalogs, glossaries, transformation DAGs and column mappings. It asks which sources to trust, proposes Bronze, Silver and Gold stages, then waits for design confirmation before generating files.
 
-Open the project that holds the source documents. Select `fabric-medallion:FabricMedallionBuilder` from `/agent` if your client lists it, or invoke the entry skill in **Copilot chat**, not PowerShell. If your client does not list the slash command, start the same prompt with `Use the fabric-medallion skill.`
+Open the project that holds the source documents. Select `FabricMedallionBuilder` from `/agent` (CLI: `/agent fabric-medallion:FabricMedallionBuilder`) or invoke the entry skill in **Copilot chat**, not PowerShell. If your client does not list the slash command, start the same prompt with `Use the fabric-medallion skill.`
 
 ```text
 /fabric-medallion Scan this project read-only. Locate the SQL catalog, glossary,
