@@ -1,0 +1,13 @@
+edges:
+- - B_lines
+  - S_lines
+  - Succeeded
+- - B_channel
+  - S_channel
+  - Succeeded
+- - S_lines
+  - G_revenue
+  - Succeeded
+- - S_channel
+  - G_revenue
+  - Succeeded

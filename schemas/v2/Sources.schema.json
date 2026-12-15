@@ -1,0 +1,124 @@
+{
+  "$defs": {
+    "Selection": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "catalog",
+            "glossary",
+            "dag",
+            "mapping",
+            "expected"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "path": {
+          "pattern": "\\S",
+          "title": "Path",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "\\S",
+          "title": "Locator",
+          "type": "string"
+        },
+        "format": {
+          "default": "reviewed",
+          "enum": [
+            "reviewed",
+            "edges-v1",
+            "mapping-v1",
+            "ddl-v1",
+            "controls-v1",
+            "rules-v1"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Review"
+        },
+        "header_row": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Header Row",
+          "type": "integer"
+        },
+        "headers": {
+          "additionalProperties": {
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "default": {},
+          "title": "Headers",
+          "type": "object"
+        }
+      },
+      "required": [
+        "role",
+        "path",
+        "locator"
+      ],
+      "title": "Selection",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "inventory": {
+      "pattern": "\\S",
+      "title": "Inventory",
+      "type": "string"
+    },
+    "fingerprints": {
+      "patternProperties": {
+        "\\S": {
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "title": "Fingerprints",
+      "type": "object"
+    },
+    "domain": {
+      "pattern": "\\S",
+      "title": "Domain",
+      "type": "string"
+    },
+    "decision": {
+      "pattern": "\\S",
+      "title": "Decision",
+      "type": "string"
+    },
+    "refs": {
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+          "$ref": "#/$defs/Selection"
+        }
+      },
+      "title": "Refs",
+      "type": "object"
+    }
+  },
+  "required": [
+    "inventory",
+    "fingerprints",
+    "domain",
+    "decision",
+    "refs"
+  ],
+  "title": "Sources",
+  "type": "object"
+}

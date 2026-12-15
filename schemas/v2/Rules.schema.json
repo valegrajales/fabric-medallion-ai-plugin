@@ -1,0 +1,130 @@
+{
+  "$defs": {
+    "Filter": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Column",
+          "type": "string"
+        },
+        "equals": {
+          "pattern": "^[A-Za-z0-9_. :+-]{1,100}$",
+          "title": "Equals",
+          "type": "string"
+        }
+      },
+      "required": [
+        "column",
+        "equals"
+      ],
+      "title": "Filter",
+      "type": "object"
+    },
+    "Range": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+          "title": "Column",
+          "type": "string"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\d{4}-\\d\\d-\\d\\d(T\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?)?$",
+              "type": "string"
+            }
+          ],
+          "title": "After"
+        },
+        "through": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\d{4}-\\d\\d-\\d\\d(T\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?)?$",
+              "type": "string"
+            }
+          ],
+          "title": "Through"
+        }
+      },
+      "required": [
+        "column",
+        "after",
+        "through"
+      ],
+      "title": "Range",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "keys": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Keys",
+      "type": "array"
+    },
+    "filter": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Filter"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "window": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Range"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "join_keys": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$",
+        "type": "string"
+      },
+      "title": "Join Keys",
+      "type": "array"
+    },
+    "distinct_rows": {
+      "default": false,
+      "title": "Distinct Rows",
+      "type": "boolean"
+    },
+    "flags": {
+      "default": {},
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+          "pattern": "^[A-Za-z0-9_. :+-]{1,100}$",
+          "type": "string"
+        }
+      },
+      "title": "Flags",
+      "type": "object"
+    }
+  },
+  "required": [
+    "keys"
+  ],
+  "title": "Rules",
+  "type": "object"
+}

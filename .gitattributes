@@ -1,0 +1,2 @@
+# Preserve the exact bytes referenced by the sample inventory and build manifest.
+examples/worked/** -text

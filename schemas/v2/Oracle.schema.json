@@ -1,0 +1,86 @@
+{
+  "$defs": {
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "items": {
+                "patternProperties": {
+                  "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "maxItems": 1000,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rows"
+        },
+        "totals": {
+          "default": {},
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+              "type": "string"
+            }
+          },
+          "title": "Totals",
+          "type": "object"
+        }
+      },
+      "required": [
+        "count"
+      ],
+      "title": "Check",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "approval": {
+      "pattern": "\\S",
+      "title": "Approval",
+      "type": "string"
+    },
+    "checks": {
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_]{0,62}$": {
+          "$ref": "#/$defs/Check"
+        }
+      },
+      "title": "Checks",
+      "type": "object"
+    }
+  },
+  "required": [
+    "approval",
+    "checks"
+  ],
+  "title": "Oracle",
+  "type": "object"
+}

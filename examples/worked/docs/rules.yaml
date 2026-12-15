@@ -1,0 +1,22 @@
+B_lines:
+  keys:
+  - LineId
+B_channel:
+  keys:
+  - ChannelCode
+S_lines:
+  keys:
+  - LineId
+S_channel:
+  keys:
+  - ChannelCode
+G_revenue:
+  keys:
+  - BusinessDate
+  - Currency
+  - ChannelCode
+  join_keys:
+  - ChannelCode
+  filter:
+    column: Status
+    equals: PAID

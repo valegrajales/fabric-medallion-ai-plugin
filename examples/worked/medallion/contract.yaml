@@ -1,0 +1,186 @@
+version: 2
+product: DailyRevenue
+adapter: sqlserver
+database: MedallionDemo
+batch: s001
+orchestrator: DataPipeline
+cutoff: Frozen synthetic snapshot s001
+policy: ELT, success dependencies, single writer, replace candidates only, immutable
+  snapshots, no schedule
+nodes:
+- id: B_lines
+  layer: bronze
+  engine: copy
+  reason: Retain raw lines
+  target: bronze_lines
+  keys:
+  - LineId
+  rules: B_lines_rules
+  catalog: schema
+  alternative: A separate reviewed export if a connector cannot reach the source
+  columns:
+    LineId:
+      source: LineId
+      dtype: int
+      op: identity
+      ref: B_lines_LineId
+    ChannelCode:
+      source: ChannelCode
+      dtype: string
+      op: identity
+      ref: B_lines_ChannelCode
+    NetAmount:
+      source: NetAmount
+      dtype: decimal(19,4)
+      op: identity
+      ref: B_lines_NetAmount
+    Currency:
+      source: Currency
+      dtype: string
+      op: identity
+      ref: B_lines_Currency
+    Status:
+      source: Status
+      dtype: string
+      op: identity
+      ref: B_lines_Status
+    BusinessDate:
+      source: BusinessDate
+      dtype: date
+      op: identity
+      ref: B_lines_BusinessDate
+  controls: oracle
+  table: dbo.OrderLines
+- id: B_channel
+  layer: bronze
+  engine: copy
+  reason: Retain lookup
+  target: bronze_channel
+  keys:
+  - ChannelCode
+  rules: B_channel_rules
+  catalog: schema
+  alternative: A separate reviewed export if a connector cannot reach the source
+  columns:
+    ChannelCode:
+      source: ChannelCode
+      dtype: string
+      op: identity
+      ref: B_channel_ChannelCode
+    Name:
+      source: Name
+      dtype: string
+      op: identity
+      ref: B_channel_Name
+  controls: oracle
+  table: dbo.Channel
+- id: S_lines
+  layer: silver
+  engine: notebook
+  reason: Preserve exact decimals in Spark
+  target: silver_lines
+  keys:
+  - LineId
+  rules: S_lines_rules
+  catalog: null
+  alternative: Gen2 only after proving decimal preservation and join semantics
+  columns:
+    LineId:
+      source: LineId
+      dtype: int
+      op: identity
+      ref: S_lines_LineId
+    ChannelCode:
+      source: ChannelCode
+      dtype: string
+      op: upper_trim
+      ref: S_lines_ChannelCode
+    NetAmount:
+      source: NetAmount
+      dtype: decimal(19,4)
+      op: identity
+      ref: S_lines_NetAmount
+    Currency:
+      source: Currency
+      dtype: string
+      op: identity
+      ref: S_lines_Currency
+    Status:
+      source: Status
+      dtype: string
+      op: identity
+      ref: S_lines_Status
+    BusinessDate:
+      source: BusinessDate
+      dtype: date
+      op: identity
+      ref: S_lines_BusinessDate
+  controls: oracle
+  parents:
+  - B_lines
+- id: S_channel
+  layer: silver
+  engine: dataflow
+  reason: Steward-owned code cleanup in M
+  target: silver_channel
+  keys:
+  - ChannelCode
+  rules: S_channel_rules
+  catalog: null
+  alternative: Spark if lookup volume grows
+  columns:
+    ChannelCode:
+      source: ChannelCode
+      dtype: string
+      op: upper_trim
+      ref: S_channel_ChannelCode
+    Name:
+      source: Name
+      dtype: string
+      op: identity
+      ref: S_channel_Name
+  controls: oracle
+  parents:
+  - B_channel
+- id: G_revenue
+  layer: gold
+  engine: notebook
+  reason: Validate many-to-one coverage and aggregate paid lines
+  target: gold_revenue
+  keys:
+  - BusinessDate
+  - Currency
+  - ChannelCode
+  rules: G_revenue_rules
+  catalog: null
+  alternative: Gen2 only after proving decimal preservation and join semantics
+  columns:
+    BusinessDate:
+      source: BusinessDate
+      dtype: date
+      op: identity
+      ref: G_revenue_BusinessDate
+    Currency:
+      source: Currency
+      dtype: string
+      op: identity
+      ref: G_revenue_Currency
+    ChannelCode:
+      source: ChannelCode
+      dtype: string
+      op: identity
+      ref: G_revenue_ChannelCode
+    Total:
+      source: NetAmount
+      dtype: decimal(38,4)
+      op: sum
+      ref: G_revenue_Total
+  controls: oracle
+  parents:
+  - S_lines
+  - S_channel
+  join_keys:
+  - ChannelCode
+  filter:
+    column: Status
+    equals: PAID
