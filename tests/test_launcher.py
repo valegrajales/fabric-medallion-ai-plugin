@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
@@ -29,13 +30,13 @@ def installation(tmp_path):
         (project / name).write_text("raise SystemExit('executed a project module')\n", encoding="utf-8")
     extra = project / "requirements.txt"
     extra.write_text("not-a-plugin-dependency==0.0.0\n", encoding="utf-8")
-    env = dict(os.environ, USERPROFILE=str(home), HOME=str(home), PIP_NO_INDEX="1",
+    env = dict(os.environ, USERPROFILE=str(home), HOME=str(home), PIP_NO_INDEX="1", PIP_CONFIG_FILE="",
                PYTHONPATH=str(project), VIRTUAL_ENV=str(project / ".venv"),
                PIP_REQUIREMENT=str(extra), PIP_TARGET=str(project / "packages"))
 
-    def launch(*args):
+    def launch(*args, **settings):
         return subprocess.run([sys._base_executable, "-I", "-S", plugin / "run.py", *args],
-                              env=env, cwd=project, capture_output=True, timeout=90)
+                              env=env | settings, cwd=project, capture_output=True, timeout=90)
 
     return launch, plugin, project, home
 
@@ -86,3 +87,40 @@ def test_refuse_project_cache_before_writing(installation):
     failed = launch("scan", str(home))
     assert failed.returncode == 2 and not failed.stdout
     assert b"outside the data project" in failed.stderr and not list(home.iterdir())
+
+
+@pytest.mark.parametrize("source", ["environment", "config"])
+def test_offline_wheel_source_without_inheriting_install_options(installation, source):
+    launch, plugin, project, home = installation
+    wheels = home / "approved wheels"
+    wheels.mkdir()
+    with ZipFile(wheels / "sample_pin-1.0-py3-none-any.whl", "w") as wheel:
+        info = "sample_pin-1.0.dist-info"
+        wheel.writestr("sample_pin.py", "origin = 'wheel'\n")
+        wheel.writestr(f"{info}/METADATA", "Metadata-Version: 2.1\nName: sample-pin\nVersion: 1.0\n")
+        wheel.writestr(f"{info}/WHEEL", "Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n")
+        wheel.writestr(f"{info}/RECORD", "")
+    (plugin / "requirements.txt").write_text("sample-pin==1.0\n", encoding="utf-8")
+    config = home / ("pip/pip.ini" if os.name == "nt" else ".pip/pip.conf")
+    settings = {"PIP_FIND_LINKS": wheels.as_uri()}
+    if source == "config":
+        config = home / "selected.ini"
+        settings = {"PIP_CONFIG_FILE": str(config), "PIP_FIND_LINKS": "", "PIP_NO_INDEX": "",
+                    "PIP_INDEX_URL": (home / "unused-index").as_uri(), "PIP_EXTRA_INDEX_URL": ""}
+    config.parent.mkdir(exist_ok=True)
+    config.write_text(
+        "[global]\nno-index = true\n[install]\n"
+        f"target = {project / 'packages'}\nrequirement = {project / 'requirements.txt'}\n"
+        + (f"find-links = {wheels.as_uri()}\n" if source == "config" else ""), encoding="utf-8")
+    result = launch("scan", str(project), **settings)
+    assert result.returncode == 3, result.stderr
+    assert b"unused-index" not in result.stderr
+    assert list(Path(json.loads(result.stdout)[0]).rglob("site-packages/sample_pin.py"))
+    assert not (project / "packages").exists()
+
+
+def test_missing_selected_pip_config_blocks_setup(installation):
+    launch, _, project, home = installation
+    failed = launch("scan", str(project), PIP_CONFIG_FILE=str(home / "missing.ini"))
+    assert failed.returncode == 2 and not failed.stdout
+    assert b"PIP_CONFIG_FILE" in failed.stderr and not list(home.rglob(".ready"))

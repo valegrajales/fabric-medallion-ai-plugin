@@ -30,7 +30,9 @@ If access fails, check your GitHub account (`/login`) and organization SSO autho
 
 **You do not need to create, activate or share a virtual environment.** Installation and conversation alone do not run Python. When a task needs the compiler, the agent or any of the five skills runs the [bundled launcher](plugins/medallion/GUIDE.md#running-the-compiler) with a trusted **Python 3.11** installation on the host.
 
-On first use the launcher creates a private environment under `~/.cache/fabric-medallion` (`~` is your user profile on Windows), outside the project and plugin. It installs only the plugin's pinned requirements. Allow the command, cache write and access to an approved package index if prompted and permitted. The compiler itself is offline. A ready environment needs no installation or network access; changed requirements, a different interpreter or an incomplete environment trigger a fresh setup without overwriting the old one.
+On first use the launcher creates a private environment under `~/.cache/fabric-medallion` (`~` is your user profile on Windows), outside the project and plugin. It installs only the plugin's pinned requirements. Allow the command, cache write and access to an approved package source if prompted and permitted. The compiler itself is offline. A ready environment needs no installation or network access; changed requirements, a different interpreter or an incomplete environment trigger a fresh setup without overwriting the old one.
+
+The launcher respects pip's package sources and network restrictions, including an offline wheel directory configured with `PIP_NO_INDEX` and `PIP_FIND_LINKS`. It ignores alternate installation targets and extra requirements. If the selected `PIP_CONFIG_FILE` is missing or unreadable, setup stops rather than falling back to another source.
 
 If setup is blocked, check that the host provides Python 3.11 with `venv` and `ensurepip`, can write to the cache and can obtain the required wheels. Resolve the reported prerequisite with your administrator before retrying. The plugin does not install Python, modify global packages or override host permissions.
 

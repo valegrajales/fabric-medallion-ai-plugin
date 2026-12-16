@@ -1,6 +1,7 @@
 """Run the bundled compiler with a private, on-demand Python 3.11 environment."""
 import errno
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -12,6 +13,23 @@ PLUGIN = Path(__file__).resolve().parent
 REQUIREMENTS = PLUGIN / "requirements.txt"
 BUILDER = PLUGIN / "builder.py"
 PYTHON = Path("Scripts", "python.exe") if os.name == "nt" else Path("bin", "python")
+
+# Ask the new venv's pip to locate and parse its own configuration without
+# running a pip command under unfiltered settings (e.g. global.log).
+PIP_CONFIG = """
+import json, os
+from pip._internal.configuration import Configuration
+
+config = Configuration(isolated=False)
+if os.environ.get("PIP_CONFIG_FILE") != os.devnull:
+    for _, paths in config.iter_config_files():
+        for path in paths:
+            if os.path.exists(path):
+                with open(path, "rb"):
+                    pass  # pip silently skips unreadable files
+config.load()
+print(json.dumps(dict(config.items())))
+"""
 
 # Check the exact pins and module files, including readers imported only by inspect.
 CHECK = """
@@ -75,20 +93,40 @@ def ready(folder):
     return True
 
 
+def pip_environment(python, env):
+    selected = os.environ.get("PIP_CONFIG_FILE")
+    if selected and selected != os.devnull:
+        path = Path(selected).absolute()
+        if not path.is_file():
+            raise ValueError("PIP_CONFIG_FILE must point to a readable pip configuration file.")
+        selected = str(path)
+
+    # Keep configuration values (which may contain credentials) off the console.
+    probe = subprocess.run([python, "-I", "-c", PIP_CONFIG], cwd=PLUGIN, capture_output=True,
+                           env={**env, "PIP_CONFIG_FILE": selected} if selected else env)
+    if probe.returncode:
+        raise ValueError("Cannot read the host pip configuration. Check pip and PIP_CONFIG_FILE.")
+    config = json.loads(probe.stdout)
+    install = {**env, "PIP_CONFIG_FILE": os.devnull}
+    for key in ("index-url", "extra-index-url", "no-index", "find-links", "trusted-host",
+                "cert", "client-cert", "proxy", "retries", "timeout", "default-timeout", "require-hashes"):
+        variable = "PIP_" + key.upper().replace("-", "_")
+        value = os.environ.get(variable) or config.get("install." + key) or config.get("global." + key)
+        if value:
+            install[variable] = value
+    return install
+
+
 def provision(folder):
-    # Retain host package sources and network restrictions, not pip install targets,
-    # additional requirements, or Python settings inherited from another project.
-    network = {"PIP_INDEX_URL", "PIP_EXTRA_INDEX_URL", "PIP_NO_INDEX", "PIP_CERT",
-               "PIP_CLIENT_CERT", "PIP_PROXY", "PIP_RETRIES", "PIP_TIMEOUT"}
-    env = {k: v for k, v in os.environ.items()
-           if k in network or not k.startswith(("PIP_", "PYTHON", "VIRTUAL_ENV"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PIP_", "PYTHON", "VIRTUAL_ENV"))}
     print(f"Preparing the Fabric Medallion compiler in {folder}", file=sys.stderr)
     subprocess.run([sys.executable, "-I", "-S", "-m", "venv", folder],
                    cwd=PLUGIN, env=env, stdout=sys.stderr, check=True)
+    install = pip_environment(folder / PYTHON, env)
     subprocess.run([folder / PYTHON, "-I", "-m", "pip", "--require-virtualenv",
                     "--disable-pip-version-check", "--no-input", "--no-cache-dir", "install", "--quiet",
                     "--only-binary=:all:", "--no-deps", "-r", REQUIREMENTS],
-                   cwd=PLUGIN, env=env, stdout=sys.stderr, check=True)
+                   cwd=PLUGIN, env=install, stdout=sys.stderr, check=True)
 
 
 def compiler_python(args):
@@ -122,7 +160,7 @@ def main(args):
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"BLOCKED: Fabric Medallion compiler setup: {error}\n"
               "Check Python 3.11 with venv/ensurepip, cache permissions and access to "
-              "the approved package index. Retry after resolving the blocker.", file=sys.stderr)
+              "the approved package source. Retry after resolving the blocker.", file=sys.stderr)
         return 2
 
 
