@@ -80,6 +80,29 @@ def test_missing_approval_and_mapping(project):
     assert "Currency: missing mapping location" in report["blocked"]["S_lines"]
 
 
+def test_step_rules_cannot_replace_field_mapping(project):
+    def use_step_rules(doc):
+        lookup = next(n for n in doc["nodes"] if n["id"] == "S_channel")
+        lookup["columns"]["ChannelCode"]["ref"] = lookup["rules"]
+
+    change(project, "contract", use_step_rules)
+    ctx = design(project)
+    assert set(ctx[-1]["blocked"]) == {"S_channel", "G_revenue"}
+    assert "ChannelCode: require a mapping-v1 or reviewed field mapping" in ctx[-1]["blocked"]["S_channel"]
+    with pytest.raises(ValueError, match="Unresolved dependencies"):
+        build(project, ctx, ctx[-1]["design"], "synthetic review")
+    assert not (project / "fabric").exists()
+
+
+def test_reviewed_field_mapping_preserves_its_citation(project):
+    change(project, "sources", lambda doc: doc["refs"]["S_channel_ChannelCode"].update(
+        path="docs/glossary.md", locator="Revenue v3, line 3", format="reviewed", review="DEMO-01"))
+    _, lineage = render(design(project))
+    citation = lineage["S_channel"]["fields"]["ChannelCode"]["evidence"]
+    assert (citation["path"], citation["locator"], citation["review"]) == (
+        "docs/glossary.md", "Revenue v3, line 3", "DEMO-01")
+
+
 def test_rejects_cycle_and_disagreement_with_authoritative_graph(project):
     change(project, "contract", lambda doc: doc["nodes"][0].update(parents=["G_revenue"]))
     with pytest.raises(CycleError):

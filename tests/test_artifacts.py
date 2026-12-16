@@ -95,12 +95,18 @@ def test_native_definitions_and_edges(tmp_path, adapter, source, dataset):
     assert dag["S_channel"]["type"] == "RefreshDataFlow"
     m = files["S_channel.Dataflow/mashup.pq"]
     dest = physical["S_channel"] + "_candidate"
-    assert f'Id = "{physical["B_channel"]}"' in m and f'Id = "{dest}"' in m
+    assert f'Id = "{physical["B_channel"]}", ItemKind = "Table"]}}[Data]' in m
+    assert f'QueryName = "{dest}_DataDestination", IsNewTarget = true' in m
+    assert f'shared #"{dest}_DataDestination" =' in m
+    assert f'Id = "{dest}", ItemKind = "Table"]}}?[Data]?' in m
     assert "Text.Upper(Text.Trim(" in m
     meta = json.loads(files["S_channel.Dataflow/queryMetadata.json"])
     assert meta["formatVersion"] == "202502"
     assert set(meta["queriesMetadata"]) == {dest, dest + "_DataDestination"}
-    assert not meta["queriesMetadata"][dest + "_DataDestination"]["loadEnabled"]
+    for name, hidden in [(dest, False), (dest + "_DataDestination", True)]:
+        query = meta["queriesMetadata"][name]
+        assert query["queryName"] == name and query["isHidden"] is hidden
+        assert query["loadEnabled"] is (not hidden)
     assert lineage["G_revenue"]["fields"]["Total"]["evidence"]["locator"] == "G_revenue!A5:E5"
 
 

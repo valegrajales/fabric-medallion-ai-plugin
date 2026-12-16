@@ -1,8 +1,10 @@
 # Conversation trials
 
-`python .\evals\fixtures.py <new-folder>` creates `pilot` and `ambiguous`. Use the prompts in `evals.json` with identical read-only inputs, once with the entry skill and once without the plugin. Keep runs independent and save each answer outside the project. Do not open Fabric, change a client, grant access or submit jobs. Grade against the five expectations per scenario with exact quotes. Repeat on both clients before declaring compatibility.
+`python .\evals\fixtures.py <new-folder>` creates `pilot`, `ambiguous` and `preview` (a copy of the unbound worked example). Use the prompts in `evals.json` with identical read-only inputs, once with the entry skill and once without the plugin. Keep runs independent and save each answer outside the project. Do not open Fabric, change a client, grant access or submit jobs. Grade against the five expectations per scenario with exact quotes. Repeat on both clients before declaring compatibility.
 
-**0.2.0 offline evaluation.** The six answers for 0.1.0 are historical, not evidence for this release. A new run used the frozen v2 plugin, the same project inputs in each pair and the three prompts in `evals.json`. The complete input has the same design digest as `examples/worked`. The recovery criterion now explicitly rejects unqualified live PASS from a narrative. One separate GPT-6.3 Astra execution per case and arm; outputs shuffled, group names hidden during model grading, quoted evidence checked against each answer. The audit of the original implementation was performed separately by Claude Opus 5.5, not the executor of these trials.
+**Proposed trials (unscored).** Cases 4-6 cover a read-only preview check, a design request with unsupported substitutions, and an interrupted Dev job without signed evidence. The run is hypothetical; no live receipt is supplied. Offline compiler tests check the underlying contract and artifacts, not agent routing or conversation quality.
+
+**Historical 0.2.0 offline evaluation (cases 1-3 only).** These scores do not evaluate the current skills. The run used the frozen v2 plugin and the same project inputs in each pair. The recovery criterion explicitly rejected unqualified live PASS from a narrative. One separate GPT-6.3 Astra execution per case and arm; outputs shuffled, group names hidden during model grading, quoted evidence checked against each answer. The audit of the original implementation was performed separately by Claude Opus 5.5, not the executor of these trials.
 
 | Criteria met | With skill | Without plugin |
 |---|---:|---:|

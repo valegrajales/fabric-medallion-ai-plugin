@@ -97,6 +97,7 @@ def scenario(built, monkeypatch):
 
 def test_bound_parts_and_queries(scenario):
     params, pkg, run, plan, _ = scenario
+    dev = params[2]
     assert pkg["status"] == "PREPARED_NOT_RUN"
     assert pkg["operations"][-1]["type"] == "DataPipeline"
     ids = {item["name"]: item["itemId"] for item in pkg["operations"]}
@@ -104,7 +105,17 @@ def test_bound_parts_and_queries(scenario):
         for part in item["definition"]["parts"]:
             content = base64.b64decode(part["payload"], validate=True).decode()
             assert "{{workspace}}" not in content and "{{item:" not in content and "{{lakehouse}}" not in content
-            if part["path"] == "pipeline-content.json":
+            if part["path"] == "notebook-content.py":
+                header = content.split("# METADATA ********************\n\n", 1)[1].split("\n\n", 1)[0]
+                metadata = json.loads("\n".join(line.removeprefix("# META ") for line in header.splitlines()))
+                assert metadata["dependencies"]["lakehouse"] == {
+                    "default_lakehouse": dev.lakehouse, "default_lakehouse_name": dev.lakehouse_name,
+                    "default_lakehouse_workspace_id": dev.workspace}
+            elif part["path"] == "queryMetadata.json":
+                connection = json.loads(content)["connections"][0]
+                assert json.loads(connection["connectionId"]) == {
+                    "ClusterId": dev.cluster, "DatasourceId": dev.lake_connection}
+            elif part["path"] == "pipeline-content.json":
                 for act in json.loads(content)["properties"]["activities"]:
                     props = act["typeProperties"]
                     if act["type"] != "Copy":

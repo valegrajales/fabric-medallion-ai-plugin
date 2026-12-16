@@ -193,6 +193,8 @@ def issues(n, nodes, refs, expected):
     for name, m in n.columns.items():
         if m.ref not in refs or refs[m.ref].role != "mapping":
             yield f"{name}: missing mapping location"
+        elif refs[m.ref].format not in ("mapping-v1", "reviewed"):
+            yield f"{name}: require a mapping-v1 or reviewed field mapping"
         if m.dtype.startswith("decimal"):
             precision, scale = map(int, m.dtype[8:-1].split(","))
             if scale > precision or precision > 38:
