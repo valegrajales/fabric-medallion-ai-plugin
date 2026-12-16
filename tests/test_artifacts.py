@@ -31,10 +31,15 @@ def test_copilot_marketplace_resolves_documented_plugin():
     readme = (root / "README.md").read_text(encoding="utf-8").splitlines()
     assert f'/plugin install {manifest["name"]}@{catalog["name"]}' in readme
     assert (plugin / "requirements.txt").is_file() and (plugin / "builder.py").is_file()
-    assert (plugin / "com.github.copilot" / "agents" / "FabricMedallionBuilder.agent.md").is_file()
-    assert {skill.parent.name for skill in (plugin / "skills").glob("*/SKILL.md")} == {
+    agent = plugin / "com.github.copilot" / "agents" / "FabricMedallionBuilder.agent.md"
+    skills = list((plugin / "skills").glob("*/SKILL.md"))
+    assert {skill.parent.name for skill in skills} == {
         "fabric-medallion", "discover-data-specs", "design-medallion", "generate-fabric-items", "verify-fabric-dev"
     }
+    for entrypoint in [agent, *skills]:
+        text = entrypoint.read_text(encoding="utf-8")
+        assert "../../run.py" in text and "-I -S" in text
+        assert (entrypoint.parent / "../../run.py").samefile(plugin / "run.py")
 
 
 def test_distributed_example_and_schemas_are_current(tmp_path):
