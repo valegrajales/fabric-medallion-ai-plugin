@@ -1,6 +1,6 @@
 # Fabric Medallion AI Plugin
 
-**Fabric Medallion Builder 0.2.0 · Offline preview for GitHub Copilot**
+**Fabric Medallion Builder 0.2.1 · Offline preview for GitHub Copilot**
 
 Turn SQL Server or Azure SQL Database documentation into reviewable Bronze, Silver and Gold artifacts for Microsoft Fabric. **Installing the plugin does not deploy data or resources to Fabric.**
 
@@ -26,35 +26,15 @@ If access fails, check your GitHub account (`/login`) and organization SSO autho
 
 **GitHub Copilot app:** In [Customize → marketplace settings](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app#adding-a-plugin-marketplace), add `https://github.com/gh-msft-innersource/fabric-medallion-ai-plugin`. Find `fabric-medallion`, select **Install**, check **Customize → Installed** and open a new project session.
 
-## Prepare Python for the compiler
+## Python on first use
 
-Copilot installs the plugin, not its Python packages. Before running `builder.py`, create a virtual environment outside the data project and plugin directory. For a GitHub marketplace install, use the bundled requirements. Repeat this setup when requirements change.
+**You do not need to create, activate or share a virtual environment.** Installation and conversation alone do not run Python. When a task needs the compiler, the agent or any of the five skills runs the [bundled launcher](plugins/medallion/GUIDE.md#running-the-compiler) with a trusted **Python 3.11** installation on the host.
 
-**PowerShell on Windows:** Check that `python --version` reports **3.11**.
+On first use the launcher creates a private environment under `~/.cache/fabric-medallion` (`~` is your user profile on Windows), outside the project and plugin. It installs only the plugin's pinned requirements. Allow the command, cache write and access to an approved package source if prompted and permitted. The compiler itself is offline. A ready environment needs no installation or network access; changed requirements, a different interpreter or an incomplete environment trigger a fresh setup without overwriting the old one.
 
-```powershell
-$copilotHome = if ($env:COPILOT_HOME) { $env:COPILOT_HOME } else { "$HOME\.copilot" }
-$plugin = Join-Path $copilotHome 'installed-plugins\medallion-tools\fabric-medallion'
-$venv = Join-Path $HOME '.venvs\fabric-medallion'
-python -m venv $venv
-if ($LASTEXITCODE -ne 0) { throw 'Virtual environment creation failed.' }
-$py = Join-Path $venv 'Scripts\python.exe'
-& $py -m pip install -r "$plugin\requirements.txt"
-if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed.' }
-$py
-```
+The launcher respects pip's package sources and network restrictions, including an offline wheel directory configured with `PIP_NO_INDEX` and `PIP_FIND_LINKS`. It ignores alternate installation targets and extra requirements. If the selected `PIP_CONFIG_FILE` is missing or unreadable, setup stops rather than falling back to another source.
 
-**macOS or Linux:**
-
-```bash
-plugin="${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/medallion-tools/fabric-medallion"
-venv="$HOME/.venvs/fabric-medallion"
-python3.11 -m venv "$venv" &&
-  "$venv/bin/python" -m pip install -r "$plugin/requirements.txt" &&
-  echo "$venv/bin/python"
-```
-
-Give Copilot the printed interpreter path when it runs the compiler. For a local install or the synthetic example, use the [checkout instructions](#local-development) instead.
+If setup is blocked, check that the host provides Python 3.11 with `venv` and `ensurepip`, can write to the cache and can obtain the required wheels. Resolve the reported prerequisite with your administrator before retrying. The plugin does not install Python, modify global packages or override host permissions.
 
 ## Use it in your data project
 
@@ -84,22 +64,14 @@ Look for `medallion/design.md`, `medallion/lineage.json`, `medallion/generated.j
 
 ## Local development
 
-Only clone the repository for development, local installation or the synthetic example. In PowerShell, use Python 3.11 and an authenticated GitHub CLI outside your data project. If you already have a checkout, start in its root and skip the first two lines.
+Only clone the repository for development, local installation or the synthetic example. In PowerShell, use an authenticated GitHub CLI outside your data project. If you already have a checkout, start in its root and skip the first two lines.
 
 ```powershell
 gh repo clone gh-msft-innersource/fabric-medallion-ai-plugin
 Set-Location .\fabric-medallion-ai-plugin
 $root = (Get-Location).Path
 $plugin = Join-Path $root 'plugins\medallion'
-python -m venv .venv
-if ($LASTEXITCODE -ne 0) { throw 'Virtual environment creation failed.' }
-$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
-& $py -m pip install -r "$plugin\requirements.txt"
-if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed.' }
-$py
 ```
-
-Keep `$root` and `$py` in the same PowerShell window. The example and tests do not require registering a marketplace.
 
 **Try the plugin for one session** without changing installed plugins:
 
@@ -117,9 +89,22 @@ copilot plugin install fabric-medallion@medallion-tools
 copilot plugin list
 ```
 
+### Optional developer environment
+
+Only for running the example, tests or `builder.py` directly, use a separate checkout environment with Python 3.11. Keep `$root`, `$plugin` and `$py` in the same PowerShell window. Do not install test packages into the agent's cache. Neither the example nor the tests require registering a marketplace.
+
+```powershell
+Set-Location $root
+python -m venv .venv
+if ($LASTEXITCODE -ne 0) { throw 'Virtual environment creation failed.' }
+$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
+& $py -m pip install -r "$plugin\requirements.txt"
+if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed.' }
+```
+
 ### Try the synthetic example
 
-Use `$root` and `$py` from [local development](#local-development) and a new temporary project. No SQL connection or Fabric workspace is required.
+Use `$root` and `$py` from the [developer environment](#optional-developer-environment) and a new temporary project. No SQL connection or Fabric workspace is required.
 
 ```powershell
 $cli = Join-Path $root 'plugins\medallion\builder.py'
@@ -168,7 +153,7 @@ For a supervised Dev deployment, follow the runbook in order: `prepare` the scop
 
 ## Verify a checkout
 
-Use the same PowerShell window as [local development](#local-development).
+Use the same PowerShell window as the [developer environment](#optional-developer-environment).
 
 ```powershell
 Set-Location $root

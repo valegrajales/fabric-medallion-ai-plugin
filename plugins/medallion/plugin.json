@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "fabric-medallion",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Build and verify Microsoft Fabric medallion pipelines from project evidence.",
   "keywords": ["fabric", "lakehouse", "dataflow", "sql-server", "azure-sql", "medallion"]
 }

@@ -3,7 +3,7 @@
   "owner": {"name": "Medallion Tools maintainers"},
   "plugins": [{
     "name": "fabric-medallion",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Turn relational mappings and DAGs into testable Fabric artifacts.",
     "source": "./plugins/medallion"
   }]

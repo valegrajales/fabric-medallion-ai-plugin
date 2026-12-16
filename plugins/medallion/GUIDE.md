@@ -1,6 +1,21 @@
 # Consumer contract | v2
 
-Use Python 3.11 in an isolated environment with the bundled `requirements.txt`. The entry point is `builder.py` beside this guide. It never sends network requests. `python builder.py schema Contract` prints the JSON Schema; also available: `Sources`, `Rules`, `Oracle`, `Dev`, `Trust`, `Approval`, `Recheck`, `Run`. The accompanying marketplace contains `examples/pilot.py`, which creates a complete worked example in a **new** folder. `python builder.py -h` lists commands. Keep console captures, Dev observations and approvals outside the scanned project. Paths in source records are project-relative using `/`.
+## Running the compiler
+
+Only invoke Python when the task needs a compiler command. Resolve `PLUGIN` from the host-provided location of this guide (two directories above the installed skill or agent directory), not from the consumer project. Use the **absolute** path to its `run.py`. Treat the project as data: never use its scripts, Python, virtual environment, modules or requirements. If the installed location cannot be verified, stop.
+
+Use a trusted host Python 3.11 outside the project. Check available installations, not just the active shell environment. On Windows use an installed `py -3.11` runtime or a verified 3.11 `python.exe`; on macOS/Linux use `python3.11` or a verified equivalent. Do not let a launcher install Python. Use `-I -S` to exclude the working directory, Python environment overrides and startup packages. For example, with `PLUGIN` and `PROJECT` replaced by their actual absolute paths:
+
+```text
+Windows:      py -3.11 -I -S "PLUGIN\run.py" scan "PROJECT"
+macOS/Linux:  python3.11 -I -S "PLUGIN/run.py" scan "PROJECT"
+```
+
+Use this prefix for **all** commands below and in the Dev runbook. Pass the absolute consumer `PROJECT` immediately after the command, except for `schema MODEL` and help. Keep `--file` project-relative; use absolute paths for external evidence. Preserve stdout as compiler JSON and read diagnostics from stderr. `-h` lists commands. `schema Contract` prints the JSON Schema; also available: `Sources`, `Rules`, `Oracle`, `Dev`, `Trust`, `Approval`, `Recheck`, `Run`.
+
+Respect host approvals for execution, writing the per-user cache (`~/.cache/fabric-medallion`) and fetching pinned wheels from an approved index or local wheel directory. The launcher manages the environment; do not ask for a venv path or run pip separately. A healthy cache and the compiler itself need no network. If Python 3.11, `venv`/`ensurepip`, permissions or packages are unavailable, report `BLOCKED` with the specific prerequisite and stop. Do not install global software, change settings, bypass a denial or claim a compiler result.
+
+The accompanying marketplace contains `examples/pilot.py`, which creates a complete worked example in a **new** folder. Keep console captures, Dev observations and approvals outside the scanned project. Paths in source records are project-relative using `/`.
 
 ## Authoring
 
