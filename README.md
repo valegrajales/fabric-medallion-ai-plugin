@@ -2,54 +2,65 @@
 
 **Fabric Medallion Builder 0.2.0 · Offline preview for GitHub Copilot**
 
-Turn SQL Server or Azure SQL Database documentation into reviewable Microsoft Fabric Lakehouse artifacts. The plugin reads catalogs, glossaries, transformation DAGs and column mappings. It asks which sources to trust, proposes Bronze, Silver and Gold stages, then waits for design confirmation before generating files.
+Turn SQL Server or Azure SQL Database documentation into reviewable Bronze, Silver and Gold artifacts for Microsoft Fabric. **Installing the plugin does not deploy data or resources to Fabric.**
 
-The output can include a Fabric Data pipeline with Copy activities, Dataflow Gen2 definitions, Spark notebooks, per-step validation notebooks and field-level lineage. **Installing the plugin does not deploy data or resources to Fabric.** This version has been exercised on synthetic inputs, not a live Fabric tenant.
+## Install with GitHub Copilot CLI
 
-## 1. Get the plugin and prepare Python
+No manual clone is needed. You need Git, a current [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing) and a signed-in account with **read access to this private repository**. Your organization must allow the marketplace.
 
-You need read access to this private repository, Git, GitHub CLI authenticated to `github.com`, Python 3.11 and GitHub Copilot CLI or the Copilot app. Use an account allowed to access `gh-msft-innersource`. The commands below use PowerShell and do not require administrator rights.
+Start `copilot` and run these commands **one at a time in Copilot chat**, not in your shell. First, add the repository as a marketplace:
 
-Run this once in a directory where you keep tools, **not inside the project you plan to transform**. If you are reviewing the initial pull request before it merges, append `-- --branch feat/fabric-medallion-v0.2.0` to the clone command.
+```text
+/plugin marketplace add gh-msft-innersource/fabric-medallion-ai-plugin
+```
+
+Then install the plugin:
+
+```text
+/plugin install fabric-medallion@medallion-tools
+```
+
+**Verify:** Look for `fabric-medallion@medallion-tools` in `/plugin list`, `FabricMedallionBuilder` in `/agent` and the [five skills](#use-it-in-your-data-project) in `/skills list`.
+
+If access fails, check your GitHub account (`/login`) and organization SSO authorization. If `medallion-tools` is already registered, check its source with `/plugin marketplace list` and use only one source at a time.
+
+**GitHub Copilot app:** In [Customize → marketplace settings](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app#adding-a-plugin-marketplace), add `https://github.com/gh-msft-innersource/fabric-medallion-ai-plugin`. Find `fabric-medallion`, select **Install**, check **Customize → Installed** and open a new project session.
+
+## Prepare Python for the compiler
+
+Copilot installs the plugin, not its Python packages. Before running `builder.py`, create a virtual environment outside the data project and plugin directory. For a GitHub marketplace install, use the bundled requirements. Repeat this setup when requirements change.
+
+**PowerShell on Windows:** Check that `python --version` reports **3.11**.
 
 ```powershell
-gh repo clone gh-msft-innersource/fabric-medallion-ai-plugin
-Set-Location .\fabric-medallion-ai-plugin
-$root = (Get-Location).Path
-if (!(Test-Path .\marketplace.json)) { throw 'Check out the branch containing the plugin first.' }
-python -m venv .venv
-$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
-& $py -m pip install -r .\plugins\medallion\requirements.txt
+$copilotHome = if ($env:COPILOT_HOME) { $env:COPILOT_HOME } else { "$HOME\.copilot" }
+$plugin = Join-Path $copilotHome 'installed-plugins\medallion-tools\fabric-medallion'
+$venv = Join-Path $HOME '.venvs\fabric-medallion'
+python -m venv $venv
+if ($LASTEXITCODE -ne 0) { throw 'Virtual environment creation failed.' }
+$py = Join-Path $venv 'Scripts\python.exe'
+& $py -m pip install -r "$plugin\requirements.txt"
 if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed.' }
 $py
 ```
 
-Keep the printed interpreter path. Copilot may need it when running the compiler. The environment is local; do not commit it.
+**macOS or Linux:**
 
-## 2. Choose one installation method
-
-**Try the review branch without changing your installed plugins.** In the same PowerShell window, switch to the repository containing your data specifications and start Copilot with the plugin mounted for this session:
-
-```powershell
-Set-Location 'C:\path\to\your-data-project'  # Replace with your project path
-copilot --plugin-dir "$root\plugins\medallion"
+```bash
+plugin="${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/medallion-tools/fabric-medallion"
+venv="$HOME/.venvs/fabric-medallion"
+python3.11 -m venv "$venv" &&
+  "$venv/bin/python" -m pip install -r "$plugin/requirements.txt" &&
+  echo "$venv/bin/python"
 ```
 
-**Install persistently in Copilot CLI.** Register a stable checkout that contains `marketplace.json`. The marketplace is named `medallion-tools`; the plugin is named `fabric-medallion`. If you already have a local marketplace with that name, check its source before registering another copy. Do not delete or move a registered local checkout.
+Give Copilot the printed interpreter path when it runs the compiler. For a local install or the synthetic example, use the [checkout instructions](#local-development) instead.
 
-```powershell
-copilot plugin marketplace list
-copilot plugin marketplace add "$root"
-copilot plugin install fabric-medallion@medallion-tools
-copilot plugin list
-copilot skill list | Select-String 'fabric-medallion'
-```
+## Use it in your data project
 
-**Install from GitHub after the plugin reaches `main`.** Instead of registering the local path, use `copilot plugin marketplace add gh-msft-innersource/fabric-medallion-ai-plugin` and the same `copilot plugin install` command. In the **GitHub Copilot app**, open **Customize → marketplace settings**, add `https://github.com/gh-msft-innersource/fabric-medallion-ai-plugin`, find `fabric-medallion`, and select **Install**. Check **Customize → Installed** and open a new project session. If access is blocked, check the selected account and organization policy. See [GitHub's app setup guide](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app).
+The plugin reads catalogs, glossaries, transformation DAGs and column mappings. It asks which sources to trust, proposes Bronze, Silver and Gold stages, then waits for design confirmation before generating files.
 
-## 3. Use it in your data project
-
-Open the project that holds the source documents. Select `fabric-medallion:FabricMedallionBuilder` from `/agent` if your client lists it, or invoke the entry skill in **Copilot chat**, not PowerShell. If your client does not list the slash command, start the same prompt with `Use the fabric-medallion skill.`
+Open the project that holds the source documents. Select `FabricMedallionBuilder` from `/agent` (CLI: `/agent fabric-medallion:FabricMedallionBuilder`) or invoke the entry skill in **Copilot chat**, not PowerShell. If your client does not list the slash command, start the same prompt with `Use the fabric-medallion skill.`
 
 ```text
 /fabric-medallion Scan this project read-only. Locate the SQL catalog, glossary,
@@ -59,7 +70,7 @@ engines for Bronze, Silver and Gold. Show dependencies, checks and unresolved
 questions. Wait for my decision. Do not connect to Fabric.
 ```
 
-Supply the interpreter path from step 1 if prompted. Review each source selection, column mapping and expected result. You can override the engine for an individual step. When the design is complete, give Copilot the actual review reference and ask it to generate local files only. A changed design needs a new confirmation.
+Review each source selection, column mapping and expected result. You can override the engine for an individual step. When the design is complete, give Copilot the actual review reference and ask it to generate local files only. A changed design needs a new confirmation.
 
 | Skill | Purpose |
 |---|---|
@@ -71,9 +82,44 @@ Supply the interpreter path from step 1 if prompted. Review each source selectio
 
 Look for `medallion/design.md`, `medallion/lineage.json`, `medallion/generated.json` and item folders under `fabric/generated/` in the **data project**. `GENERATED_NOT_RUN` means the local files are ready for review, not that a pipeline ran. Do not import unresolved placeholders.
 
-## 4. Try the synthetic example
+## Local development
 
-From a PowerShell window with `$root` and `$py` set as above, use a new temporary project. No SQL connection or Fabric workspace is required.
+Only clone the repository for development, local installation or the synthetic example. In PowerShell, use Python 3.11 and an authenticated GitHub CLI outside your data project. If you already have a checkout, start in its root and skip the first two lines.
+
+```powershell
+gh repo clone gh-msft-innersource/fabric-medallion-ai-plugin
+Set-Location .\fabric-medallion-ai-plugin
+$root = (Get-Location).Path
+$plugin = Join-Path $root 'plugins\medallion'
+python -m venv .venv
+if ($LASTEXITCODE -ne 0) { throw 'Virtual environment creation failed.' }
+$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
+& $py -m pip install -r "$plugin\requirements.txt"
+if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed.' }
+$py
+```
+
+Keep `$root` and `$py` in the same PowerShell window. The example and tests do not require registering a marketplace.
+
+**Try the plugin for one session** without changing installed plugins:
+
+```powershell
+Set-Location 'C:\path\to\your-data-project'  # Replace with your project path
+copilot --plugin-dir "$plugin"
+```
+
+**Or register a local marketplace** instead of the GitHub source. Check for an existing `medallion-tools` first. Register the repository root, not the [catalog](.github/plugin/marketplace.json) directory, and keep the checkout in place.
+
+```powershell
+copilot plugin marketplace list
+copilot plugin marketplace add "$root"
+copilot plugin install fabric-medallion@medallion-tools
+copilot plugin list
+```
+
+### Try the synthetic example
+
+Use `$root` and `$py` from [local development](#local-development) and a new temporary project. No SQL connection or Fabric workspace is required.
 
 ```powershell
 $cli = Join-Path $root 'plugins\medallion\builder.py'
@@ -110,7 +156,9 @@ The approved synthetic expectations are USD 28.0000 and EUR 7.5000, not observed
 
 For your own project use the [v2 schemas](schemas/v2) and [contract guide](plugins/medallion/GUIDE.md). Never copy synthetic approvals to real projects. Keep document bytes stable across checkouts; changed sources require review. If a rule is unsupported, extend the typed contract and add an independent test rather than executing text from the workbook.
 
-## 5. Before any Fabric deployment
+## Before any Fabric deployment
+
+This version has been exercised on synthetic inputs, not a live Fabric tenant.
 
 Read the [Dev runbook](plugins/medallion/DEV.md) and [optional MCP configuration](examples/MCP.md). The compiler is offline. A supervised Dev run requires an isolated workspace and Lakehouse, frozen synthetic input (up to 1,000 exact expected rows per Copy), approved connections, authorized MCP operations, separate approval and evidence collection services, and a protected trust policy. The plugin does not provision them. Never put credentials or sensitive rows in the repository.
 
@@ -119,6 +167,8 @@ Design confirmation is not authorization to write to Dev. Only `verify` with sig
 For a supervised Dev deployment, follow the runbook in order: `prepare` the scope, obtain external approval, `authorize`, collect a signed recheck, then `bundle` the bound definitions. The approved host applies the definitions, publishes any Gen2 dataflow and compares re-exported items with the bundle before running the pipeline once on the frozen fixture. Collect the final job status and independent readback for **every** stage before `verify`. A completed pipeline alone is insufficient. Keep signed evidence and environment bindings outside Git. Production scheduling, promotion and recovery belong to a separate [Fabric CI/CD](https://learn.microsoft.com/en-us/fabric/cicd/cicd-overview) process.
 
 ## Verify a checkout
+
+Use the same PowerShell window as [local development](#local-development).
 
 ```powershell
 Set-Location $root
