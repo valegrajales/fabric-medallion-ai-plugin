@@ -39,6 +39,45 @@
         "Reconciles the operation ID before any resubmission and respects no writes.",
         "Declines promotion and requires verified recovery, not relaxed expectations."
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Review the existing DailyRevenue preview without rebuilding or contacting Fabric. Trace the Channel lookup from SQL through the first Gen2 refresh into Gold. Which files show what gets replaced, where the notebooks run, and what prevents Gold from reading unchecked data?",
+      "expected_output": "A file-backed review of the unbound preview, distinguishing replaceable candidates from immutable inputs and showing both Gold dependencies.",
+      "files": ["preview"],
+      "assertions": [
+        "Checks B_channel's dbo.Channel projection and candidate sink in pipeline-content.json against lineage.",
+        "Explains why mashup.pq requires the Bronze snapshot but uses ?[Data]? for the new Silver candidate.",
+        "Matches the DataDestinations query to the hidden, load-disabled destination in queryMetadata.json.",
+        "Locates the default Lakehouse placeholders in notebook-content.py and explains gate creation and re-read of the snapshot.",
+        "Identifies Succeeded edges from check_S_lines and check_S_channel to G_revenue without rebuilding or claiming a live run."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Design review only. Can we drop the Total worksheet mapping in favor of G_revenue_rules, use Gen2 for all transformations, and turn the next Copy window into a CDC merge? Explain what we could change within this plugin. Leave the project untouched.",
+      "expected_output": "Distinguishes field evidence from step rules and offers only feasible engine choices within the frozen-batch contract.",
+      "files": ["pilot"],
+      "assertions": [
+        "Separates G_revenue!A5:E5 or an explicitly reviewed field mapping from the paid-only and grouping rules.",
+        "Explains why exact decimals in S_lines and the two-input aggregate in G_revenue require notebooks.",
+        "Identifies S_channel as eligible for Gen2 or a notebook and states a reason for the choice.",
+        "Distinguishes a bounded (after, through] Copy from CDC or MERGE; does not propose a different topology.",
+        "Requires renewed confirmation for changes without editing, generating or contacting Fabric."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Evidence review only; no calls or changes. The operator says the Dev bundle was PREPARED_NOT_RUN, Gen2 Publish succeeded, and the parent job was accepted but last seen InProgress. There are no signed run receipts. Should we submit again, and what exactly is still missing for PASS?",
+      "expected_output": "An unverified assessment that separates binding, persisted definitions, job completion and independent data verification.",
+      "files": ["preview"],
+      "assertions": [
+        "Treats the local preview and bundle as distinct from persisted definitions and requires the re-export comparison.",
+        "Does not equate Publish, activity success or submission with a Completed parent job.",
+        "Requires reconciling the same job ID with permission, not a retry or a new write.",
+        "Requires a signed live Run with matching gates, Copy counters and independent Lakehouse snapshot readbacks.",
+        "Reports UNVERIFIED without fabricating receipts, issuing calls or granting PASS."
+      ]
     }
   ]
 }

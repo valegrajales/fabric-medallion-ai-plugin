@@ -50,17 +50,19 @@ engines for Bronze, Silver and Gold. Show dependencies, checks and unresolved
 questions. Wait for my decision. Do not connect to Fabric.
 ```
 
-Review each source selection, column mapping and expected result. You can override the engine for an individual step. When the design is complete, give Copilot the actual review reference and ask it to generate local files only. A changed design needs a new confirmation.
+Review each source selection, column mapping and expected result. Ask why the selected engine differs from the recommendation or request an override within the [v2 templates](plugins/medallion/GUIDE.md#node-language). A step rule alone is not a column mapping. When the design is complete, give Copilot the actual review reference and ask it to generate local files only. A changed design needs a new confirmation.
 
 | Skill | Purpose |
 |---|---|
 | `fabric-medallion` | Coordinate the workflow from discovery to validation. |
 | `discover-data-specs` | Locate evidence, identify competing versions and flag missing mappings. |
 | `design-medallion` | Propose engines, verify the graph and request a decision. |
-| `generate-fabric-items` | Compile the approved design and report changes. |
+| `generate-fabric-items` | Inspect an existing preview without rebuilding, or compile the approved design and report changes. |
 | `verify-fabric-dev` | Assess Dev prerequisites and reconcile independently collected evidence. |
 
 Look for `medallion/design.md`, `medallion/lineage.json`, `medallion/generated.json` and item folders under `fabric/generated/` in the **data project**. `GENERATED_NOT_RUN` means the local files are ready for review, not that a pipeline ran. Do not import unresolved placeholders.
+
+For a read-only review, try: **“Compare the existing preview with the approved mappings. Trace each producer through its validation gate to downstream readers and flag any overwrite of an immutable snapshot. Do not rebuild or contact Fabric.”** The [review checklist](plugins/medallion/skills/generate-fabric-items/SKILL.md) is bundled; no external skills are required.
 
 ## Local development
 

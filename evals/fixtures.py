@@ -12,6 +12,7 @@ from pilot import make
 def create(root):
     root.mkdir(parents=True, exist_ok=False)
     make(root / "pilot")
+    shutil.copytree(Path(__file__).resolve().parents[1] / "examples" / "worked", root / "preview")
     docs = root / "ambiguous" / "docs"
     shutil.copytree(root / "pilot" / "docs", docs)
     book = openpyxl.load_workbook(docs / "mappings.xlsx")
